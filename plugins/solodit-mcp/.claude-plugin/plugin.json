@@ -1,0 +1,9 @@
+{
+  "name": "solodit-mcp",
+  "description": "MCP server for searching Solodit's audit finding database with granular filters.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

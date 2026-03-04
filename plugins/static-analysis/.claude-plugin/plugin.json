@@ -1,0 +1,9 @@
+{
+  "name": "static-analysis",
+  "description": "Slither and Aderyn static analysis agents with intelligent false-positive filtering and cross-tool deduplication.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,78 @@
+{
+  "name": "funkornaut-security",
+  "owner": {
+    "name": "funkornaut"
+  },
+  "metadata": {
+    "version": "1.0.0",
+    "description": "Smart contract security audit plugins — modular marketplace"
+  },
+  "plugins": [
+    {
+      "name": "audit-core",
+      "version": "1.0.0",
+      "description": "Foundation for smart contract audits: scope management, templates, hooks, gas optimization, and code review. Install first.",
+      "source": "./plugins/audit-core"
+    },
+    {
+      "name": "recon",
+      "version": "1.0.0",
+      "description": "First-pass reconnaissance and context building for smart contract audits. Architecture mapping, entry point analysis, and bug brainstorming.",
+      "source": "./plugins/recon"
+    },
+    {
+      "name": "static-analysis",
+      "version": "1.0.0",
+      "description": "Slither and Aderyn static analysis agents with intelligent false-positive filtering and cross-tool deduplication.",
+      "source": "./plugins/static-analysis"
+    },
+    {
+      "name": "deep-review",
+      "version": "1.0.0",
+      "description": "Adversarial deep reviewer that validates bug ideas with proof, using vulnerability-analysis detection frameworks.",
+      "source": "./plugins/deep-review"
+    },
+    {
+      "name": "vulnerability-analysis",
+      "version": "1.0.0",
+      "description": "Nine systematic vulnerability detection skills: reentrancy, external call safety, signature replay, semantic guards, input/arithmetic, oracle/flash loan, state invariants, DoS/griefing, proxy upgrades.",
+      "source": "./plugins/vulnerability-analysis"
+    },
+    {
+      "name": "invariant-testing",
+      "version": "1.0.0",
+      "description": "Identify protocol invariants and attempt to break them with CTF-style Forge tests.",
+      "source": "./plugins/invariant-testing"
+    },
+    {
+      "name": "domain-reviewers",
+      "version": "1.0.0",
+      "description": "Protocol-specific reviewers for staking mechanics, DeFi logic, and access control patterns.",
+      "source": "./plugins/domain-reviewers"
+    },
+    {
+      "name": "poc-builder",
+      "version": "1.0.0",
+      "description": "Standalone Forge PoC test generation for suspected vulnerabilities.",
+      "source": "./plugins/poc-builder"
+    },
+    {
+      "name": "solodit-mcp",
+      "version": "1.0.0",
+      "description": "MCP server for searching Solodit's audit finding database with granular filters.",
+      "source": "./plugins/solodit-mcp"
+    },
+    {
+      "name": "security-audit",
+      "version": "1.0.0",
+      "description": "Full audit orchestrator — runs the complete security pipeline, spec compliance checking, and variant analysis. Depends on all other plugins.",
+      "source": "./plugins/security-audit"
+    },
+    {
+      "name": "aztec-audit",
+      "version": "1.0.0",
+      "description": "Aztec/Noir smart contract security audit — first-pass recon, deep review, and full audit orchestration with Aztec-specific vulnerability checklist and protocol source index.",
+      "source": "./plugins/aztec-audit"
+    }
+  ]
+}

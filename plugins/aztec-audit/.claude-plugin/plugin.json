@@ -1,0 +1,9 @@
+{
+  "name": "aztec-audit",
+  "description": "Aztec/Noir smart contract security audit — first-pass recon, deep review, and full audit orchestration for Aztec.nr contracts. Uses Aztec-specific vulnerability checklist, source index, and phase-aware analysis.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

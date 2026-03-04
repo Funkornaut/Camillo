@@ -1,0 +1,9 @@
+{
+  "name": "recon",
+  "description": "First-pass reconnaissance and context building for smart contract audits. Architecture mapping, entry point analysis, and bug brainstorming.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

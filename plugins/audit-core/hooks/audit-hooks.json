@@ -1,0 +1,36 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit",
+        "filePattern": "**/*.sol",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'BLOCKED: Editing .sol files is forbidden during an audit. You are reviewing code, not modifying it.' && exit 1"
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "filePattern": "**/*.sol",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "A .sol file is about to be written during an audit session. Writing Solidity files is blocked by default because auditors should not modify the codebase under review. However, there are legitimate reasons to create new .sol files (mock contracts for testing, PoC exploit contracts, test harnesses). Explain to the user: 1) Which .sol file is being created and why. 2) That this is blocked by default to protect audit integrity. 3) Ask if they want to allow this specific write. BLOCK unless the user has explicitly approved writing this file."
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Review the subagent's output. Check that: 1) Findings include specific file:line references, not vague descriptions. 2) Each finding has a concrete description of what the issue is, not just a category name. 3) The output covers the full scope that was requested, not just the first few files. If the output is missing references or is too vague, note which findings need to be more specific. This feedback will be shown to the user."
+          }
+        ]
+      }
+    ]
+  }
+}

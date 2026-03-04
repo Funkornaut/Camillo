@@ -1,0 +1,9 @@
+{
+  "name": "domain-reviewers",
+  "description": "Protocol-specific reviewers for staking mechanics, DeFi logic, and access control patterns.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

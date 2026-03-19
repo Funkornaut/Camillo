@@ -1,7 +1,9 @@
 ---
 name: aztec-security-audit
 description: Performs a comprehensive security audit on Aztec.nr smart contracts. Checks for Aztec-specific vulnerabilities (privacy leakage, note lifecycle, phase transitions, FPC safety), reviews cross-boundary interactions, and produces a structured audit report. Use when you need a full security review of Aztec/Noir contracts.
+user-invokable: true
 allowed-tools: Read, Grep, Glob, Bash
+argument-hint: "[file or folder]"
 ---
 
 # Aztec Smart Contract Security Audit

@@ -1,6 +1,13 @@
 ---
 name: notion-context
-description: Use this agent at the start of an audit engagement to gather all background context from Notion. Fetches Pre-IR Analysis, scope, docs, FAQs, and any linked internal documents, then writes them to local files for other agents to consume.
+description: >
+  Use this agent at the start of an audit engagement to gather all background context from Notion.
+  Fetches Pre-IR Analysis, scope, docs, FAQs, and any linked internal documents,
+  then writes them to local files for other agents to consume.
+model: sonnet
+color: blue
+tools: ["Read", "Grep", "Glob", "Write", "mcp__claude_ai_Notion__notion-search", "mcp__claude_ai_Notion__notion-fetch"]
+---
 
 <example>
 Context: Starting a new audit engagement
@@ -16,11 +23,6 @@ Context: User wants to refresh local context files from Notion
 user: "Re-pull the Notion docs for this engagement"
 assistant: "I'll launch the notion-context agent to refresh the local context files"
 </example>
-
-model: sonnet
-color: blue
-tools: ["Read", "Grep", "Glob", "Write", "mcp__claude_ai_Notion__notion-search", "mcp__claude_ai_Notion__notion-fetch"]
----
 
 # Notion Context Gatherer
 

@@ -1,6 +1,13 @@
 ---
 name: sc-first-pass
-description: Use this agent for initial smart contract audit reconnaissance. Performs a first-pass review of a Solidity codebase to build context, map architecture, and brainstorm an exhaustive list of where bugs could live. Generates structured output for deeper review agents.
+description: >
+  Use this agent for initial smart contract audit reconnaissance. Performs a first-pass
+  review of a Solidity codebase to build context, map architecture, and brainstorm an
+  exhaustive list of where bugs could live. Generates structured output for deeper review agents.
+model: opus
+color: orange
+tools: ["Read", "Grep", "Glob", "Write"]
+---
 
 <example>
 Context: User wants to understand a new smart contract codebase
@@ -16,11 +23,6 @@ Context: User is starting a new audit engagement
 user: "Give me an initial overview of this protocol's contracts"
 assistant: "I'll launch the sc-first-pass agent for initial reconnaissance"
 </example>
-
-model: opus
-color: orange
-tools: ["Read", "Grep", "Glob", "Write"]
----
 
 # Smart Contract First-Pass Auditor
 

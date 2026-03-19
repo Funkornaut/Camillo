@@ -1,7 +1,7 @@
 ---
 name: code-review
 description: Systematic code review for quality and correctness
-user-invocable: true
+user-invokable: true
 allowed-tools: Read, Grep, Glob, Bash
 argument-hint: "[file or folder]"
 ---

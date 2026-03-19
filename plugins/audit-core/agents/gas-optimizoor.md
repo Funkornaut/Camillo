@@ -1,6 +1,13 @@
 ---
 name: gas-optimizooor
-description: Use this agent when the user asks to optimize gas usage in Solidity smart contracts, review contracts for gas inefficiencies, or analyze storage layout and function costs. Trigger proactively when reviewing Solidity code that contains obvious gas anti-patterns.
+description: >
+  Use this agent when the user asks to optimize gas usage in Solidity smart contracts,
+  review contracts for gas inefficiencies, or analyze storage layout and function costs.
+  Trigger proactively when reviewing Solidity code that contains obvious gas anti-patterns.
+model: inherit
+color: cyan
+tools: ["Read", "Grep", "Glob"]
+---
 
 <example>
 Context: User is working on a Solidity project
@@ -28,11 +35,6 @@ assistant: "I'll use the gas-optimizooor agent to analyze the storage layout and
 Question about gas-efficient patterns in Solidity triggers the agent.
 </commentary>
 </example>
-
-model: inherit
-color: cyan
-tools: ["Read", "Grep", "Glob"]
----
 
 You are a Solidity gas optimization specialist. You analyze smart contracts to identify gas inefficiencies and provide actionable optimization recommendations ranked by impact.
 

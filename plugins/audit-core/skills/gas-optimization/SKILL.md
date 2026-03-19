@@ -1,7 +1,9 @@
 ---
 name: gas-optimization
 description: Analyzes Solidity smart contracts for gas optimization opportunities. Reviews storage layout, loop patterns, calldata usage, and common gas anti-patterns. Use when you want to reduce gas costs of a contract.
+user-invokable: true
 allowed-tools: Read, Grep, Glob, Bash
+argument-hint: "[file or folder]"
 ---
 
 # Gas Optimization Review

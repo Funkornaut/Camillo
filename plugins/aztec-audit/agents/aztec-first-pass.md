@@ -1,17 +1,19 @@
 ---
 name: aztec-first-pass
-description: Use this agent for initial Aztec.nr smart contract audit reconnaissance. Maps private vs public boundaries, note lifecycles, phase transitions, and brainstorms Aztec-specific bug classes. Generates structured output for deeper review agents.
+description: >
+  Use this agent for initial Aztec.nr smart contract audit reconnaissance.
+  Maps private vs public boundaries, note lifecycles, phase transitions,
+  and brainstorms Aztec-specific bug classes. Generates structured output for deeper review agents.
+model: opus
+color: purple
+tools: ["Read", "Grep", "Glob", "Write"]
+---
 
 <example>
 Context: User wants to understand a new Aztec contract codebase
 user: "Do a first pass audit of the Noir contracts in src/nr/"
 assistant: "I'll launch the aztec-first-pass agent to map the architecture and flag initial findings"
 </example>
-
-model: opus
-color: purple
-tools: ["Read", "Grep", "Glob", "Write"]
----
 
 # Aztec.nr First-Pass Auditor
 

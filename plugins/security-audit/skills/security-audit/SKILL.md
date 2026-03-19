@@ -1,7 +1,7 @@
 ---
 name: security-audit
 description: Performs a comprehensive security audit on Solidity smart contracts. Checks for common vulnerabilities (reentrancy, overflow, access control), reviews external interactions, and produces a structured audit report. Use when you need a full security review of a contract or set of contracts.
-allowed-tools: Read, Grep, Glob, Bash
+allowed-tools: Read, Grep, Glob, Bash, AskUserQuestion
 ---
 
 # Smart Contract Security Audit
@@ -17,6 +17,28 @@ This is the **orchestrator skill** that coordinates agents across multiple plugi
 - `invariant-testing` — for invariant-identifier, invariant-breaker
 - `domain-reviewers` — for staking, DeFi, access control reviewers
 - `poc-builder` — for PoC generation
+
+## Pre-Flight: User Configuration
+
+Before executing any phases, **ask the user** to confirm the audit plan. Present the available phases and let them choose what to run. Use `AskUserQuestion` to gather preferences:
+
+1. **Present the default pipeline** based on the target contracts:
+   - Phase 1: Reconnaissance (scope + first-pass)
+   - Phase 2: Static Analysis (Slither + Aderyn)
+   - Phase 3: Systematic Vulnerability Analysis (list which skills apply based on contract type)
+   - Phase 4: DeFi-Specific Checks (if applicable)
+   - Optional: Gas Optimization (off by default)
+
+2. **Ask the user**:
+   - Which phases to include/skip
+   - Whether to run gas optimization
+   - Any specific areas of concern to prioritize
+   - Whether they want domain-specific reviewers (staking, DeFi logic, access control)
+   - Desired report verbosity (full / findings-only / summary)
+
+3. **Confirm scope** — verify the target files/contracts before starting.
+
+Only proceed with phases the user has approved. If the user says "run everything" or "full audit", run the complete pipeline. If they give a partial selection, run only what was requested.
 
 ## Audit Methodology
 

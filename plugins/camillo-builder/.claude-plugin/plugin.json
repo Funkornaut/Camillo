@@ -1,0 +1,9 @@
+{
+  "name": "camillo-builder",
+  "description": "Self-improving builder for the Camillo security plugin suite. Reads the development backlog (note.md), triages items, creates git branches, and implements changes — from simple skill patches to new agents and plugins. Can invoke plugin-dev skills, access cortical column knowledge, and fetch external resources.",
+  "version": "0.1.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

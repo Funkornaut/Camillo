@@ -73,6 +73,12 @@
       "version": "1.0.0",
       "description": "Aztec/Noir smart contract security audit — first-pass recon, deep review, and full audit orchestration with Aztec-specific vulnerability checklist and protocol source index.",
       "source": "./plugins/aztec-audit"
+    },
+    {
+      "name": "camillo-builder",
+      "version": "0.1.0",
+      "description": "Self-improving builder for the Camillo plugin suite. Reads note.md backlog, triages items, creates git branches, and implements changes using plugin-dev skills and cortical column knowledge.",
+      "source": "./plugins/camillo-builder"
     }
   ]
 }

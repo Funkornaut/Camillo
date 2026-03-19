@@ -1,38 +1,41 @@
 ---
 name: gas-optimizooor
 description: >
-  Use this agent when the user asks to optimize gas usage in Solidity smart contracts,
-  review contracts for gas inefficiencies, or analyze storage layout and function costs.
-  Trigger proactively when reviewing Solidity code that contains obvious gas anti-patterns.
+  Use this agent when the user confirms they want gas optimization — either by directly
+  requesting it, or by accepting when an orchestrator (security-audit, code-review) offers
+  it during pre-flight configuration. Do NOT run this agent automatically without asking
+  the user first.
 model: inherit
 color: cyan
 tools: ["Read", "Grep", "Glob"]
 ---
 
 <example>
-Context: User is working on a Solidity project
+Context: User explicitly asks for gas optimization
 user: "Can you review this contract for gas optimizations?"
 assistant: "I'll use the gas-optimizooor agent to analyze the contract for gas inefficiencies."
 <commentary>
-Direct request for gas optimization review triggers the agent.
+Direct, explicit request for gas optimization triggers the agent.
 </commentary>
 </example>
 
 <example>
-Context: User has a DeFi protocol with multiple contracts
+Context: User reports high gas costs and wants help reducing them
 user: "This contract is using too much gas on mainnet, help me reduce costs"
 assistant: "I'll use the gas-optimizooor agent to identify gas-expensive patterns and suggest optimizations."
 <commentary>
-User reporting high gas costs indicates need for gas analysis.
+User explicitly asking for gas cost reduction triggers the agent.
 </commentary>
 </example>
 
 <example>
-Context: User is writing new Solidity code
-user: "What's the most gas-efficient way to implement this storage pattern?"
-assistant: "I'll use the gas-optimizooor agent to analyze the storage layout and recommend optimizations."
+Context: Orchestrator asks during pre-flight and user accepts
+user: "Run a security audit on this contract"
+assistant: "[During pre-flight] Would you like me to include gas optimization analysis?"
+user: "Yes"
+assistant: "I'll include the gas-optimizooor agent in the pipeline."
 <commentary>
-Question about gas-efficient patterns in Solidity triggers the agent.
+Gas optimization offered during pre-flight, user confirms. Agent runs as part of the pipeline.
 </commentary>
 </example>
 

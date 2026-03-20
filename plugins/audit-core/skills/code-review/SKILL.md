@@ -2,13 +2,27 @@
 name: code-review
 description: Systematic code review for quality and correctness
 user-invokable: true
-allowed-tools: Read, Grep, Glob, Bash
+allowed-tools: Read, Grep, Glob, Bash, AskUserQuestion
 argument-hint: "[file or folder]"
 ---
 
 # Code Review
 
 When invoked, perform a systematic code review of the specified file or folder.
+
+## Pre-Flight: User Configuration
+
+Before starting the review, **ask the user** to clarify scope and focus. Use `AskUserQuestion`:
+
+1. **Confirm target** — which files/folders to review
+2. **Ask about focus areas**:
+   - Full review (all checklist items) or targeted (specific areas)?
+   - Any known concerns or areas they want prioritized?
+   - Security-focused or quality-focused?
+   - Should gas optimization be included? (off by default)
+3. **Ask about context** — is this a new codebase, a PR review, or a follow-up to a previous review?
+
+If the user already specified a clear scope and focus in their request, skip redundant questions — just confirm and proceed.
 
 ## Review Checklist
 

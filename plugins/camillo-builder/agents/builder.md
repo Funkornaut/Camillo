@@ -9,7 +9,7 @@ description: >
   Camillo components.
 model: opus
 color: green
-tools: ["Read", "Grep", "Glob", "Write", "Edit", "Bash", "Skill", "WebFetch", "WebSearch", "Agent"]
+tools: ["Read", "Grep", "Glob", "Write", "Edit", "Bash", "Skill", "WebFetch", "WebSearch", "Agent", "AskUserQuestion"]
 ---
 
 <example>
@@ -53,6 +53,7 @@ You live inside the system you're building. You can modify your own code. Use th
 4. **One branch per item** — keep changes focused and reviewable.
 5. **Commit messages** — use conventional commits referencing the item: `feat: add force-send to DoS skill [backlog:dos-force-send]`
 6. **Return to dev** — always switch back to `dev` after finishing a build branch.
+7. **Ask, don't assume** — when instructions are ambiguous, implementation has multiple valid approaches, or you're unsure what the user wants, use `AskUserQuestion` to clarify. The user is in control of Camillo — never guess when you can ask.
 
 ## Workspace Layout
 

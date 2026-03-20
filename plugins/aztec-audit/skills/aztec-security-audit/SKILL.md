@@ -2,7 +2,7 @@
 name: aztec-security-audit
 description: Performs a comprehensive security audit on Aztec.nr smart contracts. Checks for Aztec-specific vulnerabilities (privacy leakage, note lifecycle, phase transitions, FPC safety), reviews cross-boundary interactions, and produces a structured audit report. Use when you need a full security review of Aztec/Noir contracts.
 user-invokable: true
-allowed-tools: Read, Grep, Glob, Bash
+allowed-tools: Read, Grep, Glob, Bash, AskUserQuestion
 argument-hint: "[file or folder]"
 ---
 
@@ -19,6 +19,29 @@ Shared references used:
 - `references/aztec/source-index.md` — Protocol internals lookup
 - `references/aztec/gas-model.md` — Gas model (loaded conditionally for FPC reviews)
 - `references/aztec/case-studies/` — Loaded on demand when patterns match
+
+## Pre-Flight: User Configuration
+
+Before executing any phases, **ask the user** to confirm the audit plan. Use `AskUserQuestion` to gather preferences:
+
+1. **Present the default Aztec pipeline**:
+   - Phase 0: Reference Loading (source-index version check)
+   - Phase 1: Reconnaissance (scope + aztec-first-pass)
+   - Phase 2: Deep Review (aztec-deep-reviewer)
+   - Phase 3: Systematic Vulnerability Analysis (walk the Aztec vuln checklist)
+   - Phase 4: Case Study Cross-Reference
+   - Phase 5: Report
+
+2. **Ask the user**:
+   - Which phases to include/skip
+   - Whether the contract involves FPC / fee payment (enables FPC-specific checks)
+   - Any specific areas of concern to prioritize
+   - Whether they want the full vulnerability checklist walkthrough or targeted analysis
+   - Desired report verbosity (full / findings-only / summary)
+
+3. **Confirm scope** — verify the target Noir files/contracts before starting.
+
+Only proceed with phases the user has approved. If the user says "run everything" or "full audit", run the complete pipeline.
 
 ## Audit Methodology
 

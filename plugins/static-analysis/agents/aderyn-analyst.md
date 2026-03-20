@@ -101,6 +101,8 @@ Write your findings to **`<OUTPUT_DIR>/aderyn-report.md`** — the same output d
 
 ## Output Format — aderyn-report.md
 
+Begin with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
+
 ```markdown
 # Aderyn Analysis Report
 

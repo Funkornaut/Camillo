@@ -39,6 +39,8 @@ Classify each misalignment by severity (CRITICAL, HIGH, MEDIUM, LOW). Each findi
 See `{baseDir}/skills/spec-to-code-compliance/resources/IR_EXAMPLES.md` (Example 4) for divergence finding format.
 
 ### Phase 6: Final Audit-Grade Report
+Begin the report with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
+
 Produce a structured compliance report with all 16 sections: Executive Summary, Documentation Sources, Spec-IR Breakdown, Code-IR Summary, Full Alignment Matrix, Divergence Findings, Missing Invariants, Incorrect Logic, Math Inconsistencies, Flow Mismatches, Access Control Drift, Undocumented Behavior, Ambiguity Hotspots, Recommended Remediations, Documentation Update Suggestions, and Final Risk Assessment.
 
 ## Global Rules

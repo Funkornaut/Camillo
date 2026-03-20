@@ -96,7 +96,7 @@ Write incrementally: architecture summary first, then append findings every 2-3 
 
 ## Output Format — staking-review.md
 
-Write your findings to **`staking-review.md`** in the output directory.
+Write your findings to **`staking-review.md`** in the output directory. Begin with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
 
 ```markdown
 # Staking Mechanics Review

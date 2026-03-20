@@ -155,6 +155,8 @@ For **CONFIRMED Medium** findings, include the PoC-ready description in your rep
 
 ## Output Format — deep-review.md
 
+Begin with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
+
 ```markdown
 # Deep Review
 

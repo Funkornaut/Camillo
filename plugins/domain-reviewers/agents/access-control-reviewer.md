@@ -41,6 +41,8 @@ You are a specialist in smart contract access control review.
 
 ## Output
 
+Begin your report file with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
+
 ```markdown
 ## Access Control Map
 

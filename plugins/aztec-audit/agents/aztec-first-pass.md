@@ -95,4 +95,6 @@ Same format as the standard first-pass agent:
 2. `architecture-map.md` — after Phase 2 (with Aztec-specific sections)
 3. `bug-ideas.md` — incremental during Phase 3-4
 
+Every output file MUST begin with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
+
 Write incrementally. Do not hold findings in memory.

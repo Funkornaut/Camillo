@@ -127,6 +127,8 @@ Cast a wide net. False positives are welcome — missed ideas are not.
 
 Create three separate files in the designated output directory. Use a subdirectory named after the project (e.g., `output-dir/project-name/`).
 
+Every output file MUST begin with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
+
 ### File 1: `project-overview.md`
 
 ```markdown

@@ -98,6 +98,8 @@ Write your findings to **`slither-report.md`** in the output directory.
 
 ## Output Format — slither-report.md
 
+Begin with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
+
 ```markdown
 # Slither Analysis Report
 

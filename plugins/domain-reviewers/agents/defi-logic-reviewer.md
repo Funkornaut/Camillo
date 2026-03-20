@@ -52,6 +52,8 @@ You are a DeFi protocol logic specialist. You understand AMMs, lending protocols
 
 ## Output
 
+Begin your report file with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
+
 ```markdown
 ## DeFi Logic Review
 

@@ -37,11 +37,12 @@ Before processing any annotations:
    - Or glob for `**/project-overview.md` or `**/architecture-map.md` and use their parent directory
    - Fallback to the current working directory (note this in your output)
 
-2. **Load ALL shared context files** that exist in the output directory:
+2. **Load ALL shared context files** that exist in the output directory. For each file, read the YAML frontmatter first — use the summary (findings counts, key findings, status) to decide which files need a full deep-read vs which you can skim.
    - `audit-scope.md` — scope, known issues, output directory
    - `project-overview.md` — build environment, dependencies, file organization
    - `architecture-map.md` — inheritance, interactions, state, access control
    - `bug-ideas.md` — the original prioritized bug list
+   - `deep-review.md` / `deep-review-findings.md` — check frontmatter for findings counts, then selectively deep-read only findings relevant to the annotations you're processing
 
    If any of these are missing, note which ones and proceed with less context. Do NOT stop.
 
@@ -141,7 +142,7 @@ Check the arguments passed to you:
 
 ### feedback-review.md
 
-Write this file to the output directory. Format:
+Write this file to the output directory. Begin with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual results.
 
 ```markdown
 # Feedback Review

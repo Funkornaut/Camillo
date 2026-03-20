@@ -66,6 +66,8 @@ For any contract using authwits:
 
 ## Output
 
+Begin `deep-review-findings.md` with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
+
 Produce findings in the standard audit report format:
 ```
 ### [SEVERITY-##] Finding Title

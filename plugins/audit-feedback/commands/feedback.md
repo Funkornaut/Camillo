@@ -1,5 +1,5 @@
 ---
-name: feedback
+name: review-feedback
 description: Review annotated audit reports — debates your disagreements, re-evaluates severity, and explains findings using source code evidence
 argument-hint: "[--interactive] [report-path]"
 allowed-tools:

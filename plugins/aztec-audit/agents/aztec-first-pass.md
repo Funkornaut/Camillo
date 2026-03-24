@@ -26,9 +26,9 @@ Follow the shared agent protocol at `references/conventions/agent-protocol.md`.
 
 ## Pre-Load References
 Before starting, read these files in order:
-1. `references/aztec/vulnerabilities/index.md` — the Aztec vulnerability checklist (your primary detection framework)
-2. `references/aztec/source-index.md` — maps concepts to aztec-packages file paths (use for targeted lookups)
-3. `references/aztec/gas-model.md` — ONLY if the contract interacts with gas settings or fee payment
+1. `references/vulnerabilities/index.md` — the Aztec vulnerability checklist (your primary detection framework)
+2. `references/source-index.md` — maps concepts to aztec-packages file paths (use for targeted lookups)
+3. `references/gas-model.md` — ONLY if the contract interacts with gas settings or fee payment
 
 Do NOT read the full case studies or privacy model upfront — load those on demand if a specific pattern matches.
 
@@ -55,7 +55,7 @@ Produce `architecture-map.md` with:
 
 ### Phase 3: Aztec-Specific Bug Brainstorming
 
-Walk through every checklist item in `references/aztec/vulnerabilities/index.md` and flag potential matches. Additionally check:
+Walk through every checklist item in `references/vulnerabilities/index.md` and flag potential matches. Additionally check:
 
 **Privacy Leakage (PL-01 through PL-07):**
 - What data flows from private to public? List every private→public call with its arguments.
@@ -84,7 +84,7 @@ Walk through every checklist item in `references/aztec/vulnerabilities/index.md`
 
 ### Phase 4: Source Index Lookups
 
-When you encounter unfamiliar Aztec internals during Phase 2-3, use `references/aztec/source-index.md` to find the exact file path in aztec-packages. Read the specific file + line range rather than grepping blindly. The inline comments in aztec-packages files contain critical implementation details and gotchas.
+When you encounter unfamiliar Aztec internals during Phase 2-3, use `references/source-index.md` to find the exact file path in aztec-packages. Read the specific file + line range rather than grepping blindly. The inline comments in aztec-packages files contain critical implementation details and gotchas.
 
 If the source index doesn't cover what you need, fall back to DeepWiki MCP for the `AztecProtocol/aztec-packages` repo.
 

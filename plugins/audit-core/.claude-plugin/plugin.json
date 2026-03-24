@@ -1,9 +1,0 @@
-{
-  "name": "audit-core",
-  "description": "Foundation for smart contract audits: scope management, templates, hooks, gas optimization, and code review. Install first.",
-  "version": "1.0.0",
-  "author": {
-    "name": "funkornaut"
-  },
-  "license": "MIT"
-}

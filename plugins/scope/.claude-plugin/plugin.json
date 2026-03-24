@@ -1,0 +1,9 @@
+{
+  "name": "scope",
+  "description": "Pre-code intelligence — define audit scope, gather docs/specs from Notion, run spec-to-code compliance, generate hypotheses for invariants, bug areas, and recommended tools before reading code.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

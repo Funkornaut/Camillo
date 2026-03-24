@@ -4,64 +4,68 @@
 
 **NEVER delete `note.md`.** This file contains personal dev notes, TODOs, and resources. It must be preserved across all refactors, moves, and cleanup operations.
 
-This repository contains a modular marketplace of Claude Code plugins for smart contract security analysis.
+This repository contains a modular marketplace of Claude Code plugins for smart contract security analysis. Plugins are organized into four layers: General, Chain-specific, Domain, and Tools.
 
 ## Structure
 
 ```
-cc-plugins/
+Camillo/
 ├── .claude-plugin/marketplace.json    # Plugin registry
-├── references/                        # Shared knowledge base (all plugins)
+├── references/                        # Shared conventions only
 │   └── conventions/
 │       ├── agent-protocol.md          # Shared agent boilerplate
 │       └── confidence-scoring.md      # Confidence scoring + dispatch matrix
-├── plugins/                           # Independently installable plugins
-│   ├── audit-core/                    # Foundation — scope, templates, hooks, gas, code-review
-│   ├── recon/                         # First-pass reconnaissance + context building
-│   ├── static-analysis/               # Slither + Aderyn
-│   ├── deep-review/                   # Deep reviewer + vulnerability scanner
-│   ├── vulnerability-analysis/        # 9 systematic vulnerability detection skills
-│   ├── invariant-testing/             # Invariant identifier + breaker
-│   ├── domain-reviewers/              # Staking, DeFi logic, access control
-│   ├── poc-builder/                   # PoC generation (standalone)
-│   ├── solodit-mcp/                   # Solodit MCP server
-│   ├── security-audit/               # Orchestrator — full pipeline
-│   └── aztec-audit/                 # Aztec/Noir audit — recon, deep review, orchestrator
+├── plugins/
+│   ├── scope/                         # [General] Pre-code intelligence — scope, docs, spec compliance
+│   ├── scout/                         # [General] Automated tool sweep — entry-points, tool dispatch
+│   ├── recon/                         # [General] First-pass code review — architecture, bug ideas
+│   ├── orchestrator/                  # [Pipeline] Full audit orchestrators — EVM + Aztec pipelines
+│   ├── evm-security/                  # [EVM Chain] Deep review + 5 vuln skills + gas + variants
+│   ├── static-analysis/               # [EVM Tool] Slither + Aderyn
+│   ├── domain-reviewers/              # [Domain] Staking, DeFi, access control + 4 domain vuln skills
+│   ├── invariant-analysis/            # [General] Invariant ID + adversarial path-finding
+│   ├── invariant-forge/               # [EVM Tool] Forge invariant test generation
+│   ├── poc-builder/                   # [EVM Tool] Forge PoC generation
+│   ├── solodit-mcp/                   # [Tool] Solodit DB search
+│   ├── aztec-audit/                   # [Aztec Chain] Aztec recon + deep-review
+│   ├── audit-feedback/                # [General] Adversarial peer review of reports
+│   └── camillo-builder/               # [Meta] Self-improving builder
 └── skills/                            # Trail of Bits community plugins (submodule)
 ```
 
 ## Quick Start
 
-Install individual plugins or the full suite:
-
-- **Minimal:** `audit-core` + `recon` — scope + first-pass review
-- **Static analysis:** add `static-analysis` for Slither + Aderyn
-- **Full audit:** install all plugins, then run `/security-audit`
-- **Aztec audit:** `audit-core` + `aztec-audit` — Aztec.nr contract security review
+- **Minimal:** `scope` + `recon` — pre-code context + first-pass review
+- **With tooling:** add `scout` + `static-analysis` for entry-points + Slither/Aderyn
+- **Full EVM audit:** install all plugins, then run `/evm-security-audit`
+- **Aztec audit:** `scope` + `aztec-audit` — Aztec.nr contract security review
 
 ## Plugin Dependencies
 
-| Plugin | Depends On | What It Adds |
-|--------|-----------|--------------|
-| audit-core | — | /scope, templates, hooks, gas optimization |
-| recon | audit-core | sc-first-pass, function-analyzer, /audit-context |
-| static-analysis | audit-core | slither-analyst, aderyn-analyst |
-| deep-review | audit-core, vulnerability-analysis | deep-reviewer (with Smart Dispatch), vulnerability-scanner |
-| vulnerability-analysis | — | 9 detection skills: reentrancy, external-call, signature-replay, semantic-guard, input-arithmetic, oracle-flashloan, state-invariant, dos-griefing, proxy-upgrade |
-| invariant-testing | audit-core | invariant-identifier, invariant-breaker |
-| domain-reviewers | audit-core | staking, DeFi, access control reviewers |
-| poc-builder | — | /poc command, poc-builder skill |
-| solodit-mcp | — | Solodit vulnerability DB search |
-| aztec-audit | audit-core | aztec-first-pass, aztec-deep-reviewer, /aztec-security-audit |
-| security-audit | all above | /security-audit orchestrator |
+| Plugin | Layer | Depends On | What It Adds |
+|--------|-------|-----------|--------------|
+| scope | General | — | /scope, /spec-compliance, Notion context, templates |
+| scout | General | — | /entry-points, tool dispatch |
+| recon | General | scope | sc-first-pass, function-analyzer, /audit-context |
+| orchestrator | Pipeline | scope, recon, scout, evm-security or aztec-audit | /evm-security-audit, /aztec-security-audit |
+| evm-security | EVM Chain | — | deep-reviewer, vuln-scanner, gas, 5 EVM vuln skills, /variants |
+| static-analysis | EVM Tool | — | slither-analyst, aderyn-analyst |
+| domain-reviewers | Domain | — | staking, DeFi, access control reviewers + oracle/flashloan, state-invariant, signature-replay, semantic-guard skills |
+| invariant-analysis | General | — | invariant-identifier agent |
+| invariant-forge | EVM Tool | invariant-analysis | invariant-breaker agent (Forge tests) |
+| poc-builder | EVM Tool | — | /poc command, poc-builder skill |
+| solodit-mcp | Tool | — | Solodit vulnerability DB search |
+| aztec-audit | Aztec Chain | scope | aztec-first-pass, aztec-deep-reviewer |
+| audit-feedback | General | — | feedback-reviewer agent, /review-feedback command |
+| camillo-builder | Meta | — | camillo-builder agent, /build command |
 
 ## Shared References
 
-The `references/` directory contains shared knowledge:
+The `references/` directory contains shared conventions:
 - `conventions/agent-protocol.md` — shared agent boilerplate (output dirs, context files, file rules)
 - `conventions/confidence-scoring.md` — confidence scoring formula + contract-type dispatch matrix
-- `evm/` — EVM vulnerability pattern library (index pointing to vulnerability-analysis skills)
-- `zk/`, `noir/`, `rust/` — ecosystem-specific vulnerability catalogs (Phase 2)
+- EVM-specific patterns live in `plugins/evm-security/references/`
+- Aztec-specific references live in `plugins/aztec-audit/references/`
 
 ## Contributing
 

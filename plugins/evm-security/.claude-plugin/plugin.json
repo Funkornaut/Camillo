@@ -1,0 +1,9 @@
+{
+  "name": "evm-security",
+  "description": "EVM/Solidity deep security review — adversarial bug validation, 5 fundamental vulnerability detection skills, gas optimization, full audit orchestration, and variant analysis.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

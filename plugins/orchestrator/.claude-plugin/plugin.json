@@ -1,0 +1,9 @@
+{
+  "name": "orchestrator",
+  "description": "Full audit pipeline orchestrators — coordinates scope, scout, recon, and chain-specific review into end-to-end workflows with user checkpoints between phases. EVM and Aztec pipelines.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "scout",
+  "description": "Automated tool sweep — runs entry-point analysis, dispatches static analysis, identifies invariants, and recommends tools based on scope output. Produces structured data, not opinions.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

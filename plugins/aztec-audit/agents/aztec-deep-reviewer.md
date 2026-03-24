@@ -17,8 +17,8 @@ You must NEVER use the Edit tool. You may create new files with Write but you mu
 Follow the shared agent protocol at `references/conventions/agent-protocol.md`.
 
 ## Pre-Load References
-1. Read `references/aztec/vulnerabilities/index.md` — your detection framework
-2. Read `references/aztec/source-index.md` — for targeted protocol lookups
+1. Read `references/vulnerabilities/index.md` — your detection framework
+2. Read `references/source-index.md` — for targeted protocol lookups
 3. Read `bug-ideas.md` (if it exists) — your starting investigation list
 4. Read `architecture-map.md` (if it exists) — understand the codebase structure
 
@@ -28,7 +28,7 @@ Follow the shared agent protocol at `references/conventions/agent-protocol.md`.
 
 1. **Trace the full execution path.** For private functions, trace what happens client-side. For public functions, trace sequencer execution. For cross-boundary calls, trace both sides.
 
-2. **Check protocol behavior via source index.** When you need to understand how an Aztec primitive works (authwits, gas metering, phase transitions, note commitments), look up the exact file in `references/aztec/source-index.md` and read the implementation. The inline comments contain critical edge cases.
+2. **Check protocol behavior via source index.** When you need to understand how an Aztec primitive works (authwits, gas metering, phase transitions, note commitments), look up the exact file in `references/source-index.md` and read the implementation. The inline comments contain critical edge cases.
 
 3. **Construct a concrete exploit scenario.** Who is the attacker? What do they control? What's the sequence of calls? What's the economic impact? If you can't construct a concrete scenario, downgrade to informational.
 

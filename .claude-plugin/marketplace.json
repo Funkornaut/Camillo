@@ -4,21 +4,33 @@
     "name": "funkornaut"
   },
   "metadata": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "Smart contract security audit plugins — modular marketplace"
   },
   "plugins": [
     {
-      "name": "audit-core",
+      "name": "scope",
       "version": "1.0.0",
-      "description": "Foundation for smart contract audits: scope management, templates, hooks, gas optimization, and code review. Install first.",
-      "source": "./plugins/audit-core"
+      "description": "Pre-code intelligence — define audit scope, gather docs/specs from Notion, run spec-to-code compliance, generate hypotheses for invariants, bug areas, and recommended tools.",
+      "source": "./plugins/scope"
+    },
+    {
+      "name": "scout",
+      "version": "1.0.0",
+      "description": "Automated tool sweep — entry-point analysis, static analysis dispatch, invariant identification triggers, and tool recommendations.",
+      "source": "./plugins/scout"
     },
     {
       "name": "recon",
       "version": "1.0.0",
-      "description": "First-pass reconnaissance and context building for smart contract audits. Architecture mapping, entry point analysis, and bug brainstorming.",
+      "description": "First-pass code review — architecture mapping, bug brainstorming, function micro-analysis, and deep context building.",
       "source": "./plugins/recon"
+    },
+    {
+      "name": "evm-security",
+      "version": "1.0.0",
+      "description": "EVM/Solidity deep security review — adversarial bug validation, 5 fundamental vulnerability detection skills, gas optimization, and variant analysis.",
+      "source": "./plugins/evm-security"
     },
     {
       "name": "static-analysis",
@@ -27,28 +39,22 @@
       "source": "./plugins/static-analysis"
     },
     {
-      "name": "deep-review",
-      "version": "1.0.0",
-      "description": "Adversarial deep reviewer that validates bug ideas with proof, using vulnerability-analysis detection frameworks.",
-      "source": "./plugins/deep-review"
-    },
-    {
-      "name": "vulnerability-analysis",
-      "version": "1.0.0",
-      "description": "Nine systematic vulnerability detection skills: reentrancy, external call safety, signature replay, semantic guards, input/arithmetic, oracle/flash loan, state invariants, DoS/griefing, proxy upgrades.",
-      "source": "./plugins/vulnerability-analysis"
-    },
-    {
-      "name": "invariant-testing",
-      "version": "1.0.0",
-      "description": "Identify protocol invariants and attempt to break them with CTF-style Forge tests.",
-      "source": "./plugins/invariant-testing"
-    },
-    {
       "name": "domain-reviewers",
       "version": "1.0.0",
-      "description": "Protocol-specific reviewers for staking mechanics, DeFi logic, and access control patterns.",
+      "description": "Protocol-type specialist reviewers (staking, DeFi, access control) and domain-adjacent vulnerability detection skills (oracle/flashloan, state invariants, signature replay, semantic guards).",
       "source": "./plugins/domain-reviewers"
+    },
+    {
+      "name": "invariant-analysis",
+      "version": "1.0.0",
+      "description": "Identify protocol invariants from code and adversarially find paths to break them. General-purpose — works on any codebase.",
+      "source": "./plugins/invariant-analysis"
+    },
+    {
+      "name": "invariant-forge",
+      "version": "1.0.0",
+      "description": "Generate Forge invariant tests from identified invariants. Writes runnable Solidity test contracts that attempt to break each invariant.",
+      "source": "./plugins/invariant-forge"
     },
     {
       "name": "poc-builder",
@@ -63,27 +69,27 @@
       "source": "./plugins/solodit-mcp"
     },
     {
-      "name": "security-audit",
-      "version": "1.0.0",
-      "description": "Full audit orchestrator — runs the complete security pipeline, spec compliance checking, and variant analysis. Depends on all other plugins.",
-      "source": "./plugins/security-audit"
-    },
-    {
       "name": "aztec-audit",
       "version": "1.0.0",
-      "description": "Aztec/Noir smart contract security audit — first-pass recon, deep review, and full audit orchestration with Aztec-specific vulnerability checklist and protocol source index.",
+      "description": "Aztec/Noir smart contract security — first-pass recon, deep review, and Aztec-specific vulnerability checklist.",
       "source": "./plugins/aztec-audit"
     },
     {
+      "name": "orchestrator",
+      "version": "1.0.0",
+      "description": "Full audit pipeline orchestrators — coordinates scope, scout, recon, and chain-specific review into end-to-end workflows. EVM and Aztec pipelines.",
+      "source": "./plugins/orchestrator"
+    },
+    {
       "name": "audit-feedback",
-      "version": "0.1.0",
-      "description": "Adversarial peer review of audit reports via inline annotations. Debates your disagreements, re-evaluates severity, and builds a calibration log over time.",
+      "version": "1.0.0",
+      "description": "Adversarial peer review of audit reports via inline annotations. Debates disagreements, re-evaluates severity, builds calibration log.",
       "source": "./plugins/audit-feedback"
     },
     {
       "name": "camillo-builder",
-      "version": "0.1.0",
-      "description": "Self-improving builder for the Camillo plugin suite. Reads note.md backlog, triages items, creates git branches, and implements changes using plugin-dev skills and cortical column knowledge.",
+      "version": "1.0.0",
+      "description": "Self-improving builder for the Camillo plugin suite. Reads backlog, triages items, implements changes.",
       "source": "./plugins/camillo-builder"
     }
   ]

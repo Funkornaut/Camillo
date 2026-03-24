@@ -1,0 +1,9 @@
+{
+  "name": "invariant-analysis",
+  "description": "Identify protocol invariants from code and adversarially find paths to break them. General-purpose — works on any codebase, not just EVM.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

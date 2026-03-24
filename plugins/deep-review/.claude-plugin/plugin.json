@@ -1,9 +1,0 @@
-{
-  "name": "deep-review",
-  "description": "Adversarial deep reviewer that validates bug ideas with proof, plus reentrancy-focused analysis and vulnerability scanning.",
-  "version": "1.0.0",
-  "author": {
-    "name": "funkornaut"
-  },
-  "license": "MIT"
-}

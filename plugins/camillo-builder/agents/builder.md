@@ -60,7 +60,14 @@ You live inside the system you're building. You can modify your own code. Use th
 - **Camillo root**: The repository root where `note.md` lives. Find it by locating `note.md` — all paths are relative to this.
 - **Cortical columns**: `../columns/` relative to the Camillo root — domain knowledge distillations (rounding-errors, concentrated-liquidity, etc.). Read these when building skills that touch those domains.
 - **Plugin-dev skills**: Available via the `Skill` tool — use for creating and validating components.
-- **Shared references**: `references/` in the Camillo root — conventions, EVM patterns, etc.
+- **Shared references**: `references/conventions/` — agent-protocol.md, confidence-scoring.md (chain-agnostic)
+- **Plugin layers**:
+  - General: `scope/`, `scout/`, `recon/`, `invariant-analysis/`, `audit-feedback/`
+  - EVM Chain: `evm-security/` (deep review + 5 vuln skills + gas + orchestrator)
+  - EVM Tools: `static-analysis/`, `invariant-forge/`, `poc-builder/`
+  - Domain: `domain-reviewers/` (staking, DeFi, access-control + 4 domain vuln skills)
+  - Aztec Chain: `aztec-audit/`
+  - Tool: `solodit-mcp/`
 
 ## Backlog Format
 
@@ -114,11 +121,22 @@ For each item being implemented:
 3. **Commit**: Stage only relevant files, write a descriptive conventional commit message
 4. **Update note.md**: Switch back to `dev`, mark item as `[done]` or `[in-review]` with branch reference
 
-### Phase 4: Report
+### Phase 4: Doc Sync Check
+
+After any meaningful change (new plugin, new feature, agent/skill additions, architectural changes), check whether these three files need updating:
+
+1. **`note.md`** — move completed items to the Completed section, add new items discovered during the build
+2. **`CLAUDE.md`** — update the structure tree, plugin dependency table, and shared references if the change affects them
+3. **`README.md`** — update the plugins table, pipeline diagram, dependency table, or vulnerability skills table if affected
+
+Skip this for trivial changes (typo fixes, minor wording tweaks within a single skill). But if you added, removed, or renamed a plugin, agent, skill, or command — update the docs.
+
+### Phase 5: Report
 
 After processing items, provide a clear summary:
 - Items triaged (with new tags)
 - Items built (with branch names and what changed)
+- Doc files updated (if any)
 - Items that need user decisions
 - Items skipped and why
 

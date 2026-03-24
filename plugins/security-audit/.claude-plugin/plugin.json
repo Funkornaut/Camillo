@@ -1,9 +1,0 @@
-{
-  "name": "security-audit",
-  "description": "Full audit orchestrator — runs the complete security pipeline, spec compliance checking, and variant analysis. Depends on all other plugins.",
-  "version": "1.0.0",
-  "author": {
-    "name": "funkornaut"
-  },
-  "license": "MIT"
-}

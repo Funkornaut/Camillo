@@ -1,93 +1,126 @@
 # Camillo
 
-A modular marketplace of [Claude Code](https://docs.anthropic.com/en/docs/claude-code) plugins for smart contract security auditing. Install what you need — from a lightweight first-pass reviewer to a full orchestrated audit pipeline.
+A modular marketplace of [Claude Code](https://docs.anthropic.com/en/docs/claude-code) plugins for smart contract security auditing. Organized into four layers: **General** (any codebase), **Chain-specific** (EVM, Aztec), **Domain** (protocol-type specialists), and **Tools** (standalone utilities).
 
 ## Quick Start
 
-Install individual plugins or the full suite:
-
 ```
-Minimal:      audit-core + recon
-Static:       + static-analysis
-Full audit:   all plugins → run /security-audit
+Minimal:      scope + recon
+With tooling: + scout + static-analysis
+Full EVM:     all plugins → run /evm-security-audit
+Aztec:        scope + aztec-audit → run /aztec-security-audit
 ```
 
 ## Plugins
 
+### General (chain-agnostic)
+
 | Plugin | What It Does |
 |--------|-------------|
-| **audit-core** | Foundation — `/scope` command, templates, hooks, gas optimization, code review |
-| **recon** | First-pass reconnaissance: architecture mapping, entry points, bug brainstorming |
+| **scope** | Pre-code intelligence — `/scope`, `/spec-compliance`, Notion context, templates |
+| **scout** | Automated tool sweep — entry-point analysis, tool dispatch |
+| **recon** | First-pass code review — architecture mapping, bug brainstorming, context building |
+| **invariant-analysis** | Identify protocol invariants and adversarially find paths to break them |
+| **audit-feedback** | Adversarial peer review of audit reports via inline annotations |
+
+### Pipeline
+
+| Plugin | What It Does |
+|--------|-------------|
+| **orchestrator** | Full audit pipelines — `/evm-security-audit` and `/aztec-security-audit`, coordinates all phases with user checkpoints |
+
+### Chain-Specific
+
+| Plugin | What It Does |
+|--------|-------------|
+| **evm-security** | EVM deep review — 5 vuln detection skills, deep-reviewer, gas, `/variants` |
+| **aztec-audit** | Aztec/Noir security — first-pass recon, deep review, Aztec-specific vulnerability checklist |
+
+### Domain (protocol-type specialists)
+
+| Plugin | What It Does |
+|--------|-------------|
+| **domain-reviewers** | Staking, DeFi logic, access control reviewers + oracle/flashloan, state-invariant, signature-replay, semantic-guard detection skills |
+
+### Tools
+
+| Plugin | What It Does |
+|--------|-------------|
 | **static-analysis** | Slither + Aderyn agents with false-positive filtering and cross-tool dedup |
-| **deep-review** | Adversarial deep reviewer that validates bug ideas with proof + vulnerability scanner |
-| **vulnerability-analysis** | 9 systematic detection skills (see below) |
-| **invariant-testing** | Identify protocol invariants and break them with CTF-style Forge tests |
-| **domain-reviewers** | Protocol-specific reviewers for staking, DeFi logic, and access control |
+| **invariant-forge** | Generate Forge invariant tests from identified invariants |
 | **poc-builder** | Standalone Forge PoC test generation for suspected vulnerabilities |
 | **solodit-mcp** | MCP server for searching Solodit's audit finding database |
-| **security-audit** | Full orchestrator — runs the complete pipeline end-to-end |
+| **camillo-builder** | Self-improving builder — reads backlog, triages, implements changes |
 
-## Vulnerability Analysis Skills
+## Vulnerability Detection Skills
 
-The `vulnerability-analysis` plugin provides 9 focused detection frameworks, each with detection algorithms, code examples, and reference files:
+Detection skills are split between `evm-security` (EVM fundamentals) and `domain-reviewers` (protocol-specific):
 
-| Skill | Covers |
-|-------|--------|
-| `reentrancy-pattern-analysis` | Classic, cross-function, cross-contract, read-only, ERC-777/1155 callback reentrancy |
-| `external-call-safety` | Unchecked returns, weird ERC20s (fee-on-transfer, rebasing, USDT), push vs pull |
-| `signature-replay-analysis` | 5 replay types, EIP-712 verification, ecrecover edge cases, permit safety |
-| `semantic-guard-analysis` | Guard-state consistency — finds functions that break the contract's own patterns |
-| `input-arithmetic-safety` | Missing validations, precision loss, rounding exploitation, ERC4626 inflation, unsafe casts |
-| `oracle-flashloan-analysis` | Oracle trust hierarchy, Chainlink validation, TWAP analysis, flash loan attack surfaces |
-| `state-invariant-detection` | Infers state variable relationships, finds functions that break accounting invariants |
-| `dos-griefing-analysis` | Unbounded loops, external call DoS, gas griefing, storage bloat, force-feeding |
-| `proxy-upgrade-safety` | Storage collisions, uninitialized impls, selector clashing, UUPS/Transparent/Beacon/Diamond |
+| Skill | Plugin | Covers |
+|-------|--------|--------|
+| `reentrancy-pattern-analysis` | evm-security | Classic, cross-function, cross-contract, read-only, callback reentrancy |
+| `external-call-safety` | evm-security | Unchecked returns, weird ERC20s, push vs pull |
+| `input-arithmetic-safety` | evm-security | Precision loss, rounding, ERC4626 inflation, unsafe casts |
+| `dos-griefing-analysis` | evm-security | Unbounded loops, gas griefing, storage bloat, force-feeding |
+| `proxy-upgrade-safety` | evm-security | Storage collisions, UUPS/Transparent/Beacon/Diamond |
+| `oracle-flashloan-analysis` | domain-reviewers | Oracle manipulation, Chainlink, TWAP, flash loan vectors |
+| `state-invariant-detection` | domain-reviewers | Broken accounting, supply mismatches, conservation laws |
+| `signature-replay-analysis` | domain-reviewers | 5 replay types, EIP-712, ecrecover, permit safety |
+| `semantic-guard-analysis` | domain-reviewers | Guard-state consistency, missing access controls |
 
 ## How It Works
 
 ```
-/scope                    Define what's in scope
+SCOPE                     Pre-code intelligence — docs, specs, hypotheses
      |
      v
-recon                     Map architecture, brainstorm bugs
+SCOUT                     Entry-points, static analysis dispatch, tool recommendations
      |
      v
-static-analysis           Slither + Aderyn findings
+RECON                     Architecture mapping, bug brainstorming, context building
      |
      v
-deep-review               Validate/invalidate each bug idea
-  + vulnerability-analysis   (uses detection frameworks to systematically prove/disprove)
+EVM-SECURITY              Deep review, vuln detection, variant analysis
+  + DOMAIN-REVIEWERS        (staking, DeFi, access control specialists)
+  + INVARIANT-ANALYSIS      (identify and break invariants)
      |
      v
-invariant-testing         Fuzz protocol invariants
+INVARIANT-FORGE           Generate Forge tests for invariants
+POC-BUILDER               Generate Forge PoCs for confirmed findings
      |
      v
-poc-builder               Generate Forge PoCs for confirmed findings
+FINAL REPORT
      |
      v
-security-audit report     Structured final report
+/review-feedback          Annotate report → adversarial peer review
+/build                    Process backlog → auto-implement improvements
 ```
 
 ## Plugin Dependencies
 
-| Plugin | Depends On |
-|--------|-----------|
-| audit-core | — |
-| recon | audit-core |
-| static-analysis | audit-core |
-| deep-review | audit-core, vulnerability-analysis |
-| vulnerability-analysis | — |
-| invariant-testing | audit-core |
-| domain-reviewers | audit-core |
-| poc-builder | — |
-| solodit-mcp | — |
-| security-audit | all above |
+| Plugin | Layer | Depends On |
+|--------|-------|-----------|
+| scope | General | — |
+| scout | General | — |
+| recon | General | scope |
+| orchestrator | Pipeline | scope, recon, scout, evm-security or aztec-audit |
+| evm-security | EVM | — |
+| static-analysis | EVM Tool | — |
+| domain-reviewers | Domain | — |
+| invariant-analysis | General | — |
+| invariant-forge | EVM Tool | invariant-analysis |
+| poc-builder | EVM Tool | — |
+| solodit-mcp | Tool | — |
+| aztec-audit | Aztec | scope |
+| audit-feedback | General | — |
+| camillo-builder | Meta | — |
 
 ## Shared References
 
 - `references/conventions/agent-protocol.md` — shared agent boilerplate (output dirs, context files, file rules)
-- `references/conventions/confidence-scoring.md` — Bayesian confidence scoring + contract-type dispatch matrix
-- `references/evm/index.md` — EVM vulnerability pattern library index
+- `references/conventions/confidence-scoring.md` — confidence scoring + contract-type dispatch matrix
+- EVM-specific patterns: `plugins/evm-security/references/`
+- Aztec-specific references: `plugins/aztec-audit/references/`
 
 ## Acknowledgments
 
@@ -95,7 +128,7 @@ Standing on the shoulders of giants:
 
 - **[Trail of Bits](https://github.com/trailofbits)** — Their open-source [Claude Code skills](https://github.com/anthropics/claude-code-templates/tree/main/security-audit) and tooling (Slither, Echidna) set the standard for automated smart contract security. The `skills/` submodule is a direct integration of their community plugins.
 
-- **[QuillAI Network](https://github.com/quillai-network)** — The [`qs_skills`](https://github.com/quillai-network/qs_skills) repository provided the foundation for the `vulnerability-analysis` plugin. Their 10 systematic detection methodologies were condensed and integrated as the core vulnerability detection layer.
+- **[QuillAI Network](https://github.com/quillai-network)** — The [`qs_skills`](https://github.com/quillai-network/qs_skills) repository provided the foundation for the vulnerability detection skills. Their systematic detection methodologies were condensed and integrated as the core vulnerability detection layer.
 
 - **[Solodit](https://solodit.xyz)** — The largest audit finding database, powering the `solodit-mcp` plugin for cross-referencing known vulnerability patterns.
 

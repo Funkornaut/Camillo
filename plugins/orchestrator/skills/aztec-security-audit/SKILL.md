@@ -27,16 +27,14 @@ Before executing any phases, **ask the user** to confirm the audit plan. Use `As
 1. **Present the default Aztec pipeline**:
    - Phase 0: Reference Loading (source-index version check)
    - Phase 1: Reconnaissance (scope + aztec-first-pass)
-   - Phase 2: Deep Review (aztec-deep-reviewer)
-   - Phase 3: Systematic Vulnerability Analysis (walk the Aztec vuln checklist)
-   - Phase 4: Case Study Cross-Reference
-   - Phase 5: Report
+   - Phase 2: Deep Review (aztec-deep-reviewer, walks the vuln checklist)
+   - Phase 3: Case Study Cross-Reference
+   - Phase 4: Report
 
 2. **Ask the user**:
    - Which phases to include/skip
    - Whether the contract involves FPC / fee payment (enables FPC-specific checks)
    - Any specific areas of concern to prioritize
-   - Whether they want the full vulnerability checklist walkthrough or targeted analysis
    - Desired report verbosity (full / findings-only / summary)
 
 3. **Confirm scope** — verify the target Noir files/contracts before starting.
@@ -60,52 +58,14 @@ Only proceed with phases the user has approved. If the user says "run everything
 3. The deep reviewer uses the source index for protocol-level lookups (authwit mechanics, gas metering, phase behavior)
 4. Produces: `deep-review-findings.md`, updated `bug-ideas.md`
 
-### Phase 3: Systematic Vulnerability Analysis
-
-Walk through the full Aztec vulnerability checklist (`plugins/aztec-audit/references/vulnerabilities/index.md`). For each category, verify coverage:
-
-#### Privacy Leakage (PL-01 through PL-07)
-- [ ] Private→public argument exposure
-- [ ] Unencrypted event emission from private context
-- [ ] L2→L1 message content exposure
-- [ ] Internal public function call leaks contract identity
-- [ ] Unique transaction fingerprint
-- [ ] Timing correlation
-- [ ] Message consumption pattern leakage
-
-#### State & Execution Safety (SE-01 through SE-05)
-- [ ] msg_sender sentinel value (-1)
-- [ ] Circuit limit overflow (silent failure)
-- [ ] Deeply nested call stack exhaustion
-- [ ] Private data exfiltration via malicious bytecode
-- [ ] Hash collision / domain separation issues
-
-#### Note Lifecycle Safety (NL-01 through NL-03)
-- [ ] Note destruction without recreation (stranded funds)
-- [ ] Note poisoning / dust note DoS
-- [ ] One-time setup misconfiguration
-
-#### Private→Public Execution Safety (PE-01 through PE-03)
-- [ ] Nonce reuse leaking private fields
-- [ ] CEI violations in public functions
-- [ ] Proof staleness / branch race conditions
-
-#### FPC Safety (FPC-01 through FPC-03) — if contract is FPC or interacts with fee payment
-- [ ] Phase transition order of operations
-- [ ] Gas limit mismatch between FPC and protocol metering
-- [ ] Teardown callback safety
-
-#### Noir/Circuit Safety (NC-01)
-- [ ] Under-constrained unconstrained arithmetic
-
-### Phase 4: Case Study Cross-Reference
+### Phase 3: Case Study Cross-Reference
 
 Read `plugins/aztec-audit/references/case-studies/index.md`. For each pattern that matches the contract type:
 - Load the relevant case study file
 - Check whether the pattern applies to this codebase
 - If it does, verify whether the codebase has adequate protections
 
-### Phase 5: Report
+### Phase 4: Report
 
 Produce a structured audit report. Include:
 - Executive summary with Aztec-specific context (private/public architecture, note model)

@@ -28,6 +28,30 @@ If files don't exist, note it and proceed with less context.
 - NEVER modify existing project source files (.sol, .rs, .nr, etc.)
 - NEVER write reports to the project root. Always use the output directory.
 
+## Report Writing Style
+
+Write reports for a senior auditor who already understands the codebase. Every sentence must earn its place.
+
+**Do:**
+- Lead with the finding, not the preamble. State what is wrong, where, and why it matters.
+- Use code references (`file:L##`) instead of re-describing what the code does — the reader can look it up.
+- Quantify impact where possible (token amounts, percentage loss, gas cost) instead of vague severity language.
+- For INVALID/disproven bug ideas: one sentence explaining the mitigation with a file:line reference. No essay needed.
+- For architecture sections: bullet points over paragraphs. Map the system, don't narrate it.
+
+**Do not:**
+- Restate the project description, scope, or methodology that the reader already knows from shared context files.
+- Add filler phrases ("It is important to note that...", "Upon careful examination...", "This could potentially...").
+- Explain what a reentrancy attack or flash loan is — the reader knows. Just show how it applies here.
+- Repeat the same finding in multiple sections (summary table + detail is fine, but don't re-explain in the conclusion).
+- Pad findings with generic recommendations ("consider adding a reentrancy guard") — be specific to the code.
+
+**Section-specific guidance:**
+- **Executive summaries**: 3-5 sentences max. Findings count, highest severity, one-line architectural observation.
+- **Architecture sections**: Structured tables and bullet lists. Skip prose descriptions of what contracts do — the reader has the code.
+- **Invalid/downgraded findings**: Keep each to 1-3 lines. The mitigation reference is the proof.
+- **Confirmed findings**: These deserve full detail — attack path, preconditions, impact, PoC. Don't cut here.
+
 ## Context Window Management
 You run as a subagent with finite context. Write incrementally:
 - After each analysis phase, write results to disk immediately

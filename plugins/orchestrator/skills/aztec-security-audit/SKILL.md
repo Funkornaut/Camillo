@@ -105,14 +105,16 @@ Read `plugins/aztec-audit/references/case-studies/index.md`. For each pattern th
 - Check whether the pattern applies to this codebase
 - If it does, verify whether the codebase has adequate protections
 
-### Phase 5: Report
+### Phase 4: Report
+
+Follow the **Report Writing Style** in `references/conventions/agent-protocol.md`. Write for a senior auditor — cut boilerplate, skip Aztec 101.
 
 Produce a structured audit report. Include:
-- Executive summary with Aztec-specific context (private/public architecture, note model)
-- All findings with severity, location, description, impact, and recommendation
-- Privacy analysis section (unique to Aztec audits)
+- Executive summary: 3-5 sentences max — finding counts, highest severity, key architectural observation
+- All findings with severity, location, impact, and recommendation (no generic descriptions)
+- Privacy analysis section with the Function Fingerprint Table
 - Phase transition analysis (if FPC)
-- Note lifecycle summary
+- Note lifecycle summary (table format, not prose)
 
 ## Required Output: Privacy Leakage & Function Fingerprint Table
 

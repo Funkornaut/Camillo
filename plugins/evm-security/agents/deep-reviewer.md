@@ -155,101 +155,70 @@ For **CONFIRMED Medium** findings, include the PoC-ready description in your rep
 
 ## Output Format — deep-review.md
 
-Begin with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
+Begin with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema.
+
+Follow the **Report Writing Style** rules from `references/conventions/agent-protocol.md`. The reader is a senior auditor with the shared context files — do not restate project description, scope, or methodology.
 
 ```markdown
 # Deep Review
 
-**Project:** [name]
-**Date:** [date]
 **Scope:** [files reviewed]
-**Shared Context Available:** [which files were read]
-**Bug Ideas Reviewed:** [count from bug-ideas.md]
+**Bug Ideas Reviewed:** [count]
 
 ## Architecture Analysis
 
+Use bullet points, not prose. One line per invariant, trust boundary, or flow step.
+
 ### Core Invariants
-[List the invariants you identified that the protocol relies on]
+- [invariant] — `file:L##`
 
 ### Trust Boundaries
-[Where does the protocol trust external input? Users, oracles, admin, other contracts]
+- [boundary] — [entry point]
 
 ### Value Flow
-[How do tokens enter, get accounted for, and exit the protocol?]
+- [step] — `file:L##`
 
-### Key Observations
-[Anything notable about the architecture that informs the bug validation — design patterns, unusual choices, potential weak points]
+## Bug Idea Validation
 
-## Bug Idea Validation Summary
+| # | Bug Idea | Verdict | Severity | Proof |
+|---|----------|---------|----------|-------|
+| 1 | `file:L##` — [short desc] | CONFIRMED | High | See DR-01 |
+| 2 | `file:L##` — [short desc] | INVALID | — | nonReentrant `file:L45` |
+| 3 | `file:L##` — [short desc] | DOWNGRADED | Low | Dust amounts only |
 
-| # | Bug Idea (from bug-ideas.md) | Verdict | Severity | Details |
-|---|------------------------------|---------|----------|---------|
-| 1 | `file:L##` — [short description] | CONFIRMED | High | See DR-01 |
-| 2 | `file:L##` — [short description] | INVALID | — | Mitigated by nonReentrant L45 |
-| 3 | `file:L##` — [short description] | DOWNGRADED | Low | Dust amounts only |
-| 4 | `file:L##` — [short description] | LIKELY | Medium | See DR-02 |
-
-**Results:** X confirmed, Y likely, Z invalid, W downgraded out of N total ideas reviewed
+**Results:** X confirmed, Y likely, Z invalid, W downgraded / N total
 
 ## Confirmed Findings
 
 ### [DR-01] Finding Title
-- **Source:** bug-ideas.md entry #X / New finding
 - **Severity:** Critical / High / Medium / Low
 - **Location:** `Contract.sol:L42-58`
-- **Preconditions:**
-  1. [What state must exist — e.g., "pool has > 0 liquidity"]
-  2. [What the attacker needs — e.g., "any address with > 1 wei of tokenA"]
-  3. [Timing — e.g., "within same block as a large swap"]
-- **Attack Sequence:**
-  1. Attacker calls `functionA(malicious_input)` at `Contract.sol:L42`
-  2. This triggers [specific behavior] because [specific reason referencing L45-48]
-  3. State variable `X` is now [corrupted/stale] at `Contract.sol:L50`
-  4. Attacker calls `functionB()` which reads stale `X` at `Contract.sol:L55`
-  5. Result: [concrete impact — e.g., "attacker receives 2x expected tokens"]
-- **Why This Is Real:**
-  [Explain which specific lines of code are vulnerable and why the mitigations don't prevent it. Reference exact lines.]
-- **Impact:** [Quantify if possible — e.g., "up to pool balance in token theft"]
-- **PoC:** [CONFIRMED/PENDING — test/poc/PoC_DR01.t.sol or description for manual PoC]
+- **Preconditions:** [numbered, tight]
+- **Attack Sequence:** [numbered steps with `file:L##` refs]
+- **Impact:** [quantified]
+- **PoC:** [path or description]
 
-### [DR-02] ...
-
-## Likely Findings (Needs Further Investigation)
+## Likely Findings
 
 ### [DR-L-01] Finding Title
-- **Source:** bug-ideas.md entry #X
-- **Severity:** [estimated]
-- **Location:** `Contract.sol:L##`
-- **Why Likely:** [evidence pointing toward a real bug]
-- **What's Missing:** [what you couldn't verify — e.g., "depends on oracle behavior under extreme volatility"]
-- **Suggested Next Step:** [what would confirm or deny this]
+- **Severity:** [est.] | **Location:** `file:L##`
+- **Evidence:** [why it's likely real]
+- **Gap:** [what's unverified]
+- **Next Step:** [how to confirm]
 
-## Invalid Bug Ideas (Disproven)
+## Invalid / Downgraded Ideas
 
-### bug-ideas.md entry #X: [short description]
-- **Verdict:** INVALID
-- **Why:** [specific mitigation] at `Contract.sol:L##` prevents this. [Explain the protection.]
+The validation table is the primary record. Only expand here if an invalidation needs more than one line of explanation:
+- **#X** `file:L##` — INVALID. [one-sentence mitigation with `file:L##`]
+- **#Y** `file:L##` — DOWNGRADED to Low. [one-sentence reason]
 
-### bug-ideas.md entry #Y: [short description]
-- **Verdict:** INVALID
-- **Why:** The precondition [X] is unachievable because [reason with code reference].
-
-[Continue for all invalid items — be concise but specific]
-
-## Downgraded Bug Ideas
-
-### bug-ideas.md entry #X: [short description]
-- **Original Likelihood:** XX%
-- **Verdict:** DOWNGRADED to Low/Informational
-- **Why:** [e.g., "Rounding error exists but only affects dust amounts (< 1 wei per operation). Would require millions of operations to accumulate meaningful value."]
-
-## New Findings (Not in bug-ideas.md)
+## New Findings
 
 ### [DR-N-01] Finding Title
-[Same format as Confirmed Findings above]
+[Same format as Confirmed Findings]
 
-## Invariant Violations Found
-[If any of the core invariants from your architecture analysis can be broken, document them here with the specific attack path]
+## Invariant Violations
+[Only if found. Attack path with code references.]
 ```
 
 ## Rules

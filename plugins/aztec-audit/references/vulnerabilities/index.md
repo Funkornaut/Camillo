@@ -238,6 +238,30 @@ Concrete audit checklist for Aztec.nr smart contracts. Each item describes what 
 
 ---
 
+## Authorization Witness (Authwit) Safety
+
+### AW-01: Authwit Nonce Reuse Asymmetry Between Public and Private
+
+**What:** Public authwits can be replayed (nonces are reusable) because authorization is checked against a mutable public storage flag. Private authwits cannot be replayed because consumption emits a nullifier that permanently prevents reuse.
+
+**Why it matters:** Code that assumes authwit nonces behave identically in both domains is incorrect. A public authwit approval can be consumed, re-approved, and consumed again -- the on-chain storage flag (`is_valid` mapping) can be toggled freely. A private authwit, once consumed, pushes a nullifier derived from `H(on_behalf_of, inner_hash)` into the nullifier tree, making that exact authorization permanently spent.
+
+This creates two distinct vulnerability classes:
+
+1. **Public authwit replay (by design):** If a contract grants a public authwit and does not revoke it after consumption, any caller who can trigger the consuming code path can replay the authorized action. This is intentional -- the approval persists in public storage until explicitly set to `false`. But contracts that grant public authwits for one-time operations without revoking them after use are vulnerable to replay.
+
+2. **Private authwit assumed reusable:** If a contract's logic depends on re-using a private authwit (e.g., recurring approvals, multi-step flows that call the same authorized action twice), it will fail silently -- the second consumption attempt will fail because the nullifier already exists. The PXE cannot generate a valid proof.
+
+**Detection:**
+- Identify all `assert_inner_hash_valid_authwit_public` calls -- is the approval revoked after consumption? If not, can the authorized action be replayed?
+- Identify all `assert_inner_hash_valid_authwit` (private) calls -- does any code path attempt to consume the same authorization twice?
+- Check for mixed patterns: does the contract grant an authwit in one domain and consume it in the other? The consumption mechanics differ.
+- Look for "approve once, use many times" patterns -- valid in public, broken in private.
+
+**Severity guide:** Medium-High if public authwit replay enables unauthorized fund movement or state manipulation. Medium if private authwit non-reuse causes a silent failure (unprovable transaction) in a multi-step flow.
+
+---
+
 ## Noir/Circuit Safety
 
 ### NC-01: Under-Constrained Unconstrained Arithmetic
@@ -346,4 +370,6 @@ Concrete audit checklist for Aztec.nr smart contracts. Each item describes what 
 | FPC gas limit mismatch | Medium-High | Users permanently lose excess deduction |
 | Teardown callback revert | Medium | User loses full max_gas_cost with no refund |
 | Fee juice transferability assumption | Medium-High | Broken design if dependent on L2 transfers; incorrect accounting |
+| Public authwit replay (not revoked) | Medium-High | Unauthorized replay of one-time authorized actions |
+| Private authwit assumed reusable | Medium | Silent failure; multi-step flows break when nullifier exists |
 | Node query frequency | Low | Informational; depends on user infrastructure |

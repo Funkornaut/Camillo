@@ -308,6 +308,21 @@ Concrete audit checklist for Aztec.nr smart contracts. Each item describes what 
 
 **Detection:** Review all teardown callbacks for potential revert conditions. Check arithmetic operations for underflow/overflow. Noir reverts on overflow/underflow by default (no silent wrapping), so any arithmetic that can go out of bounds will revert the teardown.
 
+### FPC-04: Fee Juice Non-Transferability Assumption Violation
+
+**What:** Contract logic assumes fee juice can be transferred between L2 accounts, or that one L2 contract can fund another's fee juice balance.
+
+**Why it matters:** Fee juice is Aztec's native gas token and is **non-transferable** on L2. It can only be obtained by bridging from L1. Any logic that attempts to move fee juice between accounts, collect fee juice from users, or "top up" another contract's fee juice balance via L2 transfers will silently fail or produce incorrect accounting.
+
+**Detection:**
+- Check whether the FPC or any related contract attempts to receive fee juice from users as payment for gas sponsorship (it cannot -- the FPC must collect payment in a different token)
+- Check whether any contract assumes it can transfer fee juice to another L2 address
+- Verify that FPC funding relies on L1 bridging, not L2 transfers
+- For gas sponsorship designs: confirm the FPC holds its own bridged fee juice and has a sustainable L1 refill path
+- Flag any "fee juice balance check" that assumes the balance can increase without an L1 bridge transaction
+
+**Severity guide:** High if the design fundamentally depends on fee juice transferability (broken by design). Medium if the accounting is incorrect but the system still functions. See [Gas Model -- Fee Juice](../gas-model.md#fee-juice--aztecs-native-gas-token) for full context.
+
 ---
 
 ## Severity Guide for Aztec-Specific Issues
@@ -330,4 +345,5 @@ Concrete audit checklist for Aztec.nr smart contracts. Each item describes what 
 | FPC phase transition order error | High | FPC loses gas on every replayed authwit |
 | FPC gas limit mismatch | Medium-High | Users permanently lose excess deduction |
 | Teardown callback revert | Medium | User loses full max_gas_cost with no refund |
+| Fee juice transferability assumption | Medium-High | Broken design if dependent on L2 transfers; incorrect accounting |
 | Node query frequency | Low | Informational; depends on user infrastructure |

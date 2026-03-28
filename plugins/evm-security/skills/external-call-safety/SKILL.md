@@ -46,17 +46,22 @@ Severity:
 
 ### Vulnerability Class 2: Gas Stipend Limitations
 
+> **Solidity 0.9.0 Deprecation:** `.transfer()` and `.send()` will be **removed** in Solidity 0.9.0. Any code using these methods will fail to compile after the upgrade. During audits, flag all `.transfer()` and `.send()` usage as both a current safety issue and a forward-compatibility concern. Migration to `.call{value: ...}("")` with reentrancy guards is mandatory, not optional.
+
 ```solidity
 // DANGEROUS: transfer() and send() forward only 2300 gas
+// DEPRECATED: Both will be removed in Solidity 0.9.0
 payable(recipient).transfer(amount); // Reverts if recipient needs > 2300 gas
 payable(recipient).send(amount);     // Returns false, often unchecked
 
-// SAFE: Use call() with gas
+// SAFE: Use call() with gas — the only supported pattern going forward
 (bool success, ) = payable(recipient).call{value: amount}("");
 require(success, "Transfer failed");
 ```
 
 **Why 2300 gas is dangerous:** Contracts with `receive()` doing more than emitting an event will fail. EIP-1884 changed `SLOAD` cost, breaking existing contracts. Multi-sig wallets need more gas.
+
+**Why they are being removed:** The 2300 gas stipend was a well-intentioned reentrancy mitigation that became a footgun. EIP-1884 repriced `SLOAD` from 200 to 800 gas, breaking contracts that relied on the stipend for even basic logging. Future EIPs may reprice opcodes again. The Solidity team concluded that a fixed gas stipend is an inherently fragile defense — reentrancy should be handled with proper guards (CEI pattern, `nonReentrant` modifier), not gas starvation.
 
 ### Vulnerability Class 3: Return Data Bomb
 
@@ -187,6 +192,7 @@ Detection: Sending to user-supplied addresses in a loop → PUSH pattern → HIG
 
 ## Quick Detection Checklist
 
+- [ ] Are there any `.transfer()` or `.send()` calls? (deprecated in Solidity 0.9.0 — must migrate to `.call{value: ...}("")`)
 - [ ] Are ALL low-level `call` return values checked (`require(success)`)?
 - [ ] Does the protocol use `SafeERC20` for all token interactions?
 - [ ] Does the deposit function use balance-before-after pattern for fee-on-transfer tokens?
@@ -205,6 +211,6 @@ For call safety patterns, see [{baseDir}/references/call-safety-patterns.md]({ba
 - "We only support standard ERC20 tokens" → USDT is the most used token and it's non-standard (no return value, fee capability)
 - "The call will always succeed" → Smart contract wallets, blacklisted addresses, and gas changes can cause failures
 - "We trust the token contract" → Token contracts can be upgraded (proxies) or have hidden features
-- "transfer() is safe enough" → 2300 gas stipend breaks with gas repricing EIPs; use call()
+- "transfer() is safe enough" → 2300 gas stipend breaks with gas repricing EIPs; use call(). Both `transfer()` and `send()` are removed entirely in Solidity 0.9.0
 - "We checked the token before listing" → Fee-on-transfer can be toggled on after listing (USDT has this capability)
 - "Rebasing tokens are rare" → stETH is one of the largest tokens by TVL

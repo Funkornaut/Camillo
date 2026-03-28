@@ -376,6 +376,8 @@ For each token interaction:
 | `transfer()`/`send()` (2300 gas) | UNRELIABLE | UNRELIABLE | NO | NO | NO |
 | OpenZeppelin ReentrancyGuard (global) | YES | YES | NO | NO | YES |
 
+> **Note:** `transfer()` and `send()` are removed in Solidity 0.9.0. Do not rely on the 2300 gas stipend as a reentrancy guard — it was already unreliable after EIP-1884 and will not compile in future Solidity versions.
+
 ### Recommendation Priority
 
 1. **Always follow CEI pattern** — prevents most variants

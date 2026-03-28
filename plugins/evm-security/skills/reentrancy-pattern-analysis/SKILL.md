@@ -191,7 +191,7 @@ For each external call in function F at position P:
 |-------|----------|-------------|
 | `nonReentrant` modifier (OpenZeppelin) | Single contract, all functions with modifier | Does not protect cross-contract reentrancy |
 | CEI pattern compliance | Per-function | Must be verified for every function individually |
-| `transfer()` / `send()` (2300 gas) | Limits callback gas | NOT safe — EIP-1884 changed gas costs |
+| `transfer()` / `send()` (2300 gas) | Limits callback gas | NOT safe — EIP-1884 changed gas costs. **Removed in Solidity 0.9.0** |
 | Pull payment pattern | Eliminates external calls from state changes | Requires architectural change |
 
 **Verification:**

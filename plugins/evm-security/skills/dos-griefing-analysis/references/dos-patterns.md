@@ -59,8 +59,11 @@ function buildList() external returns (string memory) {
 
 ### Pattern 2.1: Revert Propagation
 
+> **Note:** `.transfer()` and `.send()` are removed in Solidity 0.9.0, but legacy contracts compiled with older versions will still exhibit this pattern on-chain. Flag these during audits both as a DoS vector and a forward-compatibility concern.
+
 ```solidity
 // VULNERABLE: One revert blocks all
+// Additionally: transfer() is removed in Solidity 0.9.0
 function payAll() external {
     for (uint i = 0; i < recipients.length; i++) {
         // If recipients[i] is a contract with a reverting receive():

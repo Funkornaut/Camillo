@@ -1,6 +1,6 @@
 ---
 name: dos-griefing-analysis
-description: Detects Denial of Service and griefing vulnerabilities in smart contracts. Covers unbounded loop DoS, block gas limit exhaustion, external call failure DoS, insufficient gas griefing (63/64 rule), storage bloat attacks, timestamp griefing, self-destruct force-feeding, and push vs pull payment pattern analysis. Use when auditing contracts with batch operations, loops over user data, reward distribution, dividend systems, or any logic that depends on address(this).balance or iterates over growing collections.
+description: Detects Denial of Service and griefing vulnerabilities in smart contracts. Covers unbounded loop DoS, block gas limit exhaustion, external call failure DoS, insufficient gas griefing (63/64 rule), storage bloat attacks, timestamp griefing, ether force-send attacks (selfdestruct, coinbase, pre-funded CREATE2), and push vs pull payment pattern analysis. Use when auditing contracts with batch operations, loops over user data, reward distribution, dividend systems, or any logic that depends on address(this).balance or iterates over growing collections.
 ---
 
 # DoS & Griefing Analysis
@@ -117,9 +117,32 @@ function withdraw() external {
 // Attacker deposits 1 wei repeatedly to keep extending lock
 ```
 
-### Class 6: Self-Destruct Force-Feeding
+### Class 6: Ether Transfer DoS & Force-Feeding
 
-An attacker can force-send ETH to any contract via `selfdestruct`, bypassing receive/fallback. Breaks contracts that rely on `address(this).balance`.
+Two directions of attack involving ETH transfers:
+
+**6a — Receiver-side DoS:** If a contract sends ETH to a user-controlled address, an attacker can set the recipient to a contract that **rejects ether** (no `receive()`/`fallback()`, or one that reverts). This causes `transfer`/`send`/`call` to fail, reverting the entire transaction. If the payment is part of a batch or a critical flow (auction settlement, prize distribution, liquidation payout), the attacker can permanently block it.
+
+```solidity
+// VULNERABLE: Attacker sets `winner` to a contract that reverts on receive → auction stuck forever
+function settleAuction() external {
+    payable(winner).transfer(highestBid);  // reverts if winner is a non-payable contract
+}
+
+// SAFE: Pull pattern — recipient claims their own funds
+mapping(address => uint256) public pendingWithdrawals;
+function settleAuction() external {
+    pendingWithdrawals[winner] += highestBid;
+}
+function withdraw() external {
+    uint256 amount = pendingWithdrawals[msg.sender];
+    pendingWithdrawals[msg.sender] = 0;
+    (bool ok, ) = msg.sender.call{value: amount}("");
+    require(ok);
+}
+```
+
+**6b — Force-send into a contract:** ETH can be forced into any contract via `selfdestruct` (still works during creation post-EIP-6780, and on some L2s), coinbase rewards, or pre-funding a `CREATE2` address before deployment. Breaks contracts that rely on `address(this).balance` for accounting.
 
 ```solidity
 // VULNERABLE: Strict equality — force-fed ETH breaks this permanently
@@ -127,14 +150,17 @@ function withdraw() external {
     require(address(this).balance == totalDeposits, "Balance mismatch");
 }
 
-// SAFE: Track deposits internally
+// SAFE: Internal accounting, never rely on raw balance
 uint256 public totalDeposits;
 function isFullyFunded() public view returns (bool) {
     return totalDeposits >= targetAmount;
 }
 ```
 
-**Detection:** Flag all strict equality checks (`==`) on `address(this).balance` as CRITICAL DoS.
+**Detection:**
+1. Any ETH payout to a user-controlled address using `transfer`/`send`/`call` without pull pattern → check if revert blocks a critical flow
+2. Strict equality checks (`==`) on `address(this).balance` → CRITICAL
+3. Any `address(this).balance` comparison used for business logic without internal accounting → MEDIUM
 
 ### Class 7: Block Stuffing
 
@@ -158,7 +184,8 @@ function finalizeLiquidation(uint256 id) external {
 - [ ] Do relayer/meta-tx functions verify gas sufficiency and call success?
 - [ ] Do growing storage structures have maximum size limits?
 - [ ] Can timing mechanisms (locks, cooldowns) be reset at minimal cost?
-- [ ] Does any logic use `address(this).balance` in a strict equality check?
+- [ ] Do any ETH payouts go to user-controlled addresses without a pull pattern? Could a non-payable contract recipient block the flow?
+- [ ] Does any logic use `address(this).balance` in equality or comparison checks?
 - [ ] Are time-sensitive operations given reasonable execution windows?
 - [ ] Do payment distributions use pull pattern instead of push?
 
@@ -172,4 +199,6 @@ For gas griefing vectors, see [{baseDir}/references/gas-griefing-vectors.md]({ba
 - "Nobody would pay to stuff blocks" → Block stuffing cost is often less than the value of the operation being blocked
 - "The attacker gains nothing" → Griefing attacks are about harming others, not profiting; competitors exist
 - "We can always migrate" → Migration with locked funds or broken state is extremely difficult
-- "selfdestruct is being deprecated" → EIP-6780 limits selfdestruct but force-feeding is still possible during contract creation
+- "selfdestruct is being deprecated" → EIP-6780 limits selfdestruct but force-feeding is still possible during contract creation; coinbase and CREATE2 pre-funding are unaffected
+- "Our contract doesn't accept ETH" → No `receive()`/`fallback()` does NOT prevent force-sent ether via selfdestruct, coinbase, or pre-deployment funding
+- "CREATE2 addresses aren't known in advance" → They're deterministic — anyone with the deployer address, salt, and init code hash can pre-fund the address

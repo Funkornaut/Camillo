@@ -76,9 +76,11 @@ Required gas = 100,000 * 64/63 + 10,000
 
 ---
 
-## selfdestruct Force-Feeding
+## Ether Force-Send Vectors
 
-### Mechanism
+Three mechanisms can force ether into any contract, **bypassing `receive()` and `fallback()` entirely**. No amount of ether-rejection logic in the target contract prevents these.
+
+### Vector 1: `selfdestruct` Force-Send
 
 ```solidity
 contract ForceSender {
@@ -95,12 +97,58 @@ new ForceSender{value: 1 ether}(victimAddress);
 // Victim now has extra 1 ETH in their balance
 ```
 
-### Post-EIP-6780 (Dencun Upgrade)
+#### Post-EIP-6780 (Dencun Upgrade, March 2024)
 
-EIP-6780 limits `selfdestruct` to only destroy contracts in the same transaction they were created. However:
-- ETH is STILL transferred to the target even if the contract isn't destroyed
-- Force-feeding ETH remains possible
-- The restriction only affects storage clearing
+EIP-6780 limits `selfdestruct` to only destroy contract storage when called in the same transaction the contract was created. However:
+- **ETH is STILL transferred** to the target even if the contract isn't destroyed
+- Force-feeding ETH remains fully functional
+- The restriction only affects code/storage clearing
+
+#### L2 and Alt-Chain Considerations
+
+| Chain | EIP-6780 Status | selfdestruct Behavior |
+|-------|----------------|----------------------|
+| Ethereum L1 | Active (post-Dencun) | ETH transferred, storage preserved unless same-tx creation |
+| Optimism | Active | Same as L1 post-Dencun |
+| Arbitrum | Active | Same as L1 post-Dencun |
+| Base | Active | Same as L1 post-Dencun |
+| Polygon PoS | Active | Same as L1 post-Dencun |
+| zkSync Era | Different EVM | selfdestruct behaves differently -- verify chain docs |
+| Older / custom L2s | May lack EIP-6780 | Full pre-Dencun selfdestruct still available |
+
+**Key point:** Even on chains where `selfdestruct` fully works (pre-Cancun semantics), the ether force-send is the dangerous part, not the storage destruction.
+
+### Vector 2: Coinbase Transactions (Block Rewards / Priority Fees)
+
+Block proposers can set **any address** as the coinbase (fee recipient). Priority fees (tips) and any MEV rewards are credited to the coinbase address as a balance increase -- **no EVM code is executed** on the recipient.
+
+```
+Block N:
+  Proposer sets coinbase = 0xVictimContract
+  Transactions in block pay priority fees
+  -> 0xVictimContract.balance increases
+  -> No receive()/fallback() is called
+  -> Contract cannot detect or refuse the funds
+```
+
+**When this matters:**
+- Contracts at deterministic addresses (CREATE2) that attackers can predict
+- High-profile contracts where validators/builders may cooperate with attackers
+- Chains with significant block rewards (less common post-Merge on Ethereum)
+- Builder/proposer separation (MEV-Boost) makes targeting specific addresses as coinbase feasible
+
+### Vector 3: Pre-Funded Deterministic Addresses (CREATE2)
+
+If a contract address is deterministic (deployed via `CREATE2`), its address can be computed before deployment. Ether sent to this address **before the contract exists** accumulates as a normal EOA balance. When the contract is deployed, it inherits that balance.
+
+```
+1. Compute future address: addr = keccak256(0xff ++ deployer ++ salt ++ initCodeHash)
+2. Send ETH to addr (it's just an EOA at this point)
+3. Contract is deployed at addr
+4. Contract's constructor sees address(this).balance > 0 from day one
+```
+
+**This breaks contracts that assume zero initial balance or bootstrap accounting in the constructor.**
 
 ### Vulnerable Patterns
 
@@ -118,7 +166,21 @@ function getExcessETH() public view returns (uint256) {
 // VULNERABLE: Refund calculation based on balance
 function refundAll() external {
     uint256 perUser = address(this).balance / userCount;
-    // Force-fed ETH inflates refund amount
+    // Force-fed ETH inflates refund amount -- may drain more than deposited
+}
+
+// VULNERABLE: No receive/fallback, assumes balance is always 0
+contract NoEtherExpected {
+    // No receive() or fallback()
+    function invariantCheck() external view {
+        assert(address(this).balance == 0); // Breaks via any force-send vector
+    }
+}
+
+// VULNERABLE: Balance-gated access control
+function emergencyShutdown() external onlyOwner {
+    require(address(this).balance == 0, "Drain funds first");
+    // Force-fed 1 wei permanently blocks emergency shutdown
 }
 ```
 
@@ -135,6 +197,36 @@ function deposit() external payable {
 function getTotalFunds() public view returns (uint256) {
     return totalDeposits; // Not address(this).balance
 }
+
+// SAFE: Use >= instead of == where balance comparisons are necessary
+function hasMinimumFunds() public view returns (bool) {
+    return totalDeposits >= requiredAmount;
+}
+
+// SAFE: Acknowledge force-sent surplus explicitly
+function getSurplus() public view returns (uint256) {
+    if (address(this).balance > totalDeposits) {
+        return address(this).balance - totalDeposits;
+    }
+    return 0;
+}
+```
+
+### Detection Procedure
+
+```
+1. Search for: address(this).balance
+2. For each occurrence, classify usage:
+   a. Strict equality (==) against any value -> CRITICAL
+   b. Control flow / state transition gate -> HIGH
+   c. Arithmetic for refunds, shares, distribution -> HIGH
+   d. Informational / view-only display -> LOW (but still misleading)
+3. Check if contract has receive() / fallback():
+   - If missing: verify contract doesn't assume balance == 0 anywhere
+   - If present with revert: verify no balance assumptions (revert doesn't stop force-sends)
+4. Check deployment method:
+   - CREATE2 -> verify no constructor balance assumptions
+5. Verify all fund accounting uses internal state variables, not address(this).balance
 ```
 
 ---
@@ -162,7 +254,7 @@ function deposit() external payable {
 
 function withdraw() external {
     require(block.timestamp > lastDepositTime[msg.sender] + 30 days, "Locked");
-    // Attacker: deposits 1 wei every 29 days → victim can never withdraw
+    // Attacker: deposits 1 wei every 29 days -> victim can never withdraw
     // (only if deposit can be made for other users)
 }
 ```
@@ -206,7 +298,7 @@ Per-iteration costs:
 
 Example: Reward distribution loop
   Per iteration: 1 SLOAD + 1 ERC20 transfer = 2,100 + 65,000 = 67,100 gas (cold)
-  Max iterations (30M): 30,000,000 / 67,100 ≈ 447 users
+  Max iterations (30M): 30,000,000 / 67,100 ~ 447 users
 
   After 447 users, distributeRewards() permanently fails!
 ```

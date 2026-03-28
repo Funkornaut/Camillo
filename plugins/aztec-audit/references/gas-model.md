@@ -4,6 +4,26 @@ Understanding the gas model is essential for reviewing any FPC or contract that 
 
 ---
 
+## Fee Juice — Aztec's Native Gas Token
+
+Fee Juice is the native token that pays for transaction fees on Aztec L2. It has two properties that are critical for auditors:
+
+1. **Fee Juice is non-transferable on L2.** There is no mechanism to transfer fee juice between accounts on Aztec. Each account's fee juice balance can only be increased via bridging from L1 and decreased by paying transaction fees. Any contract logic that assumes fee juice can be moved between L2 accounts is incorrect.
+
+2. **Fee Juice is obtained exclusively by bridging from L1 (Ethereum).** Users deposit ETH (or the designated asset) on L1 into the Aztec Fee Juice portal, which credits fee juice to their L2 account. There is no native L2 minting, no faucet, and no alternative acquisition path.
+
+### Audit Implications
+
+- **FPC funding model:** Because fee juice cannot be transferred between accounts, an FPC cannot receive fee juice from users. FPCs must maintain their own fee juice balance (funded via L1 bridging) and sponsor fees on behalf of users. The FPC's business model relies on collecting payment in some other token (e.g., a bridged ERC-20) in exchange for spending its own fee juice. If an FPC's fee juice balance is depleted, it cannot pay fees and all sponsored transactions fail.
+
+- **No fee juice "top-up" from other L2 accounts:** A protocol that assumes one L2 contract can fund another L2 contract's fee juice balance is wrong. The only path is L1 -> bridge -> L2 account.
+
+- **Gas sponsorship patterns:** Any design where users pay for gas indirectly (meta-transactions, account abstraction, fee delegation) must route through an FPC that holds its own bridged fee juice. Check that the FPC has a sustainable refill mechanism via L1 bridging.
+
+- **Balance depletion risk:** Since the only refill path crosses L1->L2 (which has finality delays), an FPC can be temporarily DoS'd by draining its fee juice balance faster than it can be replenished from L1.
+
+---
+
 ## GasSettings — The User's Budget
 
 Every Aztec transaction carries a `GasSettings` struct set by the user (or SDK) before submission:

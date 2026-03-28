@@ -72,10 +72,11 @@ Walk through every checklist item in `references/vulnerabilities/index.md` and f
 - Can third parties create notes for a target? (dust note DoS)
 - Are there nullifier-protected init functions with unvalidated params?
 
-**FPC Safety (FPC-01 through FPC-03):** (only if contract is an FPC or interacts with fee payment)
+**FPC Safety (FPC-01 through FPC-04):** (only if contract is an FPC or interacts with fee payment)
 - Phase transition order: do all validations happen before `set_as_fee_payer()`?
 - Does `get_max_gas_cost` unconditionally include teardown gas?
 - Can teardown callbacks revert?
+- Does any logic assume fee juice can be transferred between L2 accounts? (It cannot -- fee juice is non-transferable, obtained only via L1 bridging)
 
 **Cross-boundary (PE-01 through PE-03):**
 - Nonce reuse across private/public?

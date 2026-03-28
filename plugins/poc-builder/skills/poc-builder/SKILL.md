@@ -23,7 +23,80 @@ If `$ARGUMENTS` is vague or missing file references, ask the user to provide mor
 
 If after reading the code the bug description doesn't match reality (function doesn't exist, logic was misread, etc.), report that to the user immediately rather than writing a broken test.
 
-## Step 2: Set Up the Build Environment
+## Step 2: Study Existing Tests First
+
+**This is the most important step.** Before writing a single line, mine the project's existing test suite for everything you can reuse. Writing a PoC from scratch when the project already has test scaffolding is wasted effort and produces tests that don't match the project's real environment.
+
+### 2a. Discover the test suite
+
+Search broadly — projects organize tests differently:
+
+```bash
+# Find test directories and config
+cat foundry.toml | head -30
+cat remappings.txt 2>/dev/null
+```
+
+```
+# Glob for all test-related files
+test/**/*.sol
+tests/**/*.sol
+test/**/*.t.sol
+```
+
+```
+# Find base contracts, helpers, fixtures, and deployment scripts
+test/**/Base*.sol
+test/**/Setup*.sol
+test/**/Helper*.sol
+test/**/Fixture*.sol
+test/**/Deploy*.sol
+test/**/Common*.sol
+test/**/Utils*.sol
+test/**/Mock*.sol
+script/**/*.sol
+```
+
+### 2b. Read and understand existing scaffolding
+
+Read the most relevant existing test files — especially any that test the same contract or module as the bug you're proving. Look for:
+
+1. **Base test contracts** — Shared base (e.g., `Base.t.sol`, `Setup.t.sol`, `IntegrationBase.sol`) that handles deployment, actor setup, and common state. Most mature projects have one. **If it exists, you must inherit from it.**
+2. **setUp() patterns** — How are contracts deployed and initialized? What actors/roles are created? What tokens are minted/approved? What fork block is used?
+3. **Helper functions** — Shared utilities for common operations (depositing, swapping, advancing time, warping, etc.). Reuse these instead of reimplementing.
+4. **Fork configuration** — If tests use mainnet forks, what RPC URL env var do they use? What block number? Copy this exactly.
+5. **Deployment scripts** — `script/` often contains deploy logic that tests also use. If setUp() calls a deploy script, your PoC should too.
+6. **Import style** — How do existing tests import source contracts? Copy their exact import paths and remappings.
+7. **Existing tests for the same contract** — If there's already a test file for the contract you're targeting, read it closely. You may be able to copy it and add your exploit as a new test function on an extended version.
+
+### 2c. Choose your scaffold
+
+**Decision tree:**
+
+1. Does the project have a base test contract? --> Inherit from it. Do NOT rebuild setUp() from scratch.
+2. Does an existing test file already test the vulnerable contract? --> Copy its structure or extend it.
+3. Does the project use deployment scripts in tests? --> Use the same scripts in your PoC.
+4. None of the above? --> Only then build setUp() from scratch.
+
+```solidity
+// BEST — inherit existing scaffolding, get full protocol state for free
+import {IntegrationBase} from "test/integration/IntegrationBase.sol";
+contract PoC_RewardRounding is IntegrationBase { ... }
+
+// GOOD — copy structure from existing test of the same contract
+// (copied from test/unit/StakingPool.t.sol, added exploit function)
+import {StakingPoolTest} from "test/unit/StakingPool.t.sol";
+contract PoC_RewardRounding is StakingPoolTest { ... }
+
+// LAST RESORT — only when no reusable scaffolding exists
+contract PoC_RewardRounding is Test {
+    // Full manual setUp() — justified only when the project has no test infra
+}
+```
+
+**Never modify existing test files.** Only read them for reference and inherit/extend from them.
+
+## Step 3: Verify Build Environment
 
 ```bash
 which forge && forge --version
@@ -32,38 +105,7 @@ forge build 2>&1 | tail -10
 
 If the project doesn't compile, report the error and stop — don't try to fix source code.
 
-Then determine imports and paths:
-1. Read `foundry.toml` for source/test directories and solc version
-2. Read `remappings.txt` if it exists
-3. Glob for existing tests: `test/**/*.t.sol`
-4. **Read existing test files** to understand the project's test patterns — this is critical for scaffolding your PoC correctly
-
-## Step 2b: Study Existing Test Scaffolding
-
-Before writing anything, read the project's existing test files to learn:
-
-1. **Base test contracts** — Many projects have a shared base test (e.g., `test/Base.t.sol`, `test/Setup.t.sol`, `test/helpers/TestBase.sol`) that handles deployment, actor setup, and common state. Glob for patterns like `test/**/Base*.sol`, `test/**/Setup*.sol`, `test/**/Helper*.sol`, `test/**/Fixture*.sol`.
-2. **Import style** — How do existing tests import source contracts? Copy their exact import paths.
-3. **setUp() pattern** — How are contracts deployed and initialized? What actors/roles are created? What tokens are minted/approved?
-4. **Helper functions** — Are there shared utilities for common operations (depositing, swapping, advancing time, etc.)?
-5. **Fork setup** — If tests use mainnet forks, how are they configured?
-
-**Reuse what already exists.** If the project has a base test contract that deploys the full protocol and sets up actors, your PoC should inherit from it rather than rebuilding everything from scratch. This saves massive setup effort and ensures the PoC tests against the same configuration the team tests against.
-
-```solidity
-// GOOD — inherit existing scaffolding
-import {BaseTest} from "test/Base.t.sol";
-contract PoC_RewardRounding is BaseTest { ... }
-
-// AVOID — rebuilding what already exists
-contract PoC_RewardRounding is Test {
-    // 50 lines of setUp() that duplicate Base.t.sol
-}
-```
-
-**Never modify existing test files.** Only read them for reference and inherit from them.
-
-## Step 3: Write the PoC
+## Step 4: Write the PoC
 
 Write a single test file to `test/poc/PoC_<Name>.t.sol`.
 
@@ -100,7 +142,7 @@ contract PoC_<Name> is BaseTest {
 }
 ```
 
-**If no base test exists**, build setUp from scratch:
+**Only if no base test or reusable test exists** (confirmed in Step 2), build setUp from scratch:
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -141,7 +183,7 @@ test/poc/PoC_<ShortDescription>.t.sol
 ```
 Examples: `PoC_RewardRounding.t.sol`, `PoC_ReentrancyDrain.t.sol`, `PoC_OracleManip.t.sol`
 
-## Step 4: Run and Iterate
+## Step 5: Run and Iterate
 
 Run the test:
 ```bash
@@ -160,7 +202,7 @@ Iterate up to 3 times. After 3 failures, stop and report:
 - Where it's failing and why
 - Whether the bug likely exists but the PoC needs a different approach, or whether the bug likely doesn't exist
 
-## Step 5: Report Result
+## Step 6: Report Result
 
 After the test runs (pass or fail), give a clear verdict:
 

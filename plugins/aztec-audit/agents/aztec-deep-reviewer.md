@@ -66,6 +66,8 @@ For any contract using authwits:
 
 ## Output
 
+Follow the **Report Writing Style** in `references/conventions/agent-protocol.md`. Write for a senior auditor — no filler, no Aztec 101 explanations, no restating shared context.
+
 Begin `deep-review-findings.md` with YAML frontmatter — see `references/conventions/agent-protocol.md` for the schema. Generate all values from your actual findings.
 
 Produce findings in the standard audit report format:
@@ -73,10 +75,11 @@ Produce findings in the standard audit report format:
 ### [SEVERITY-##] Finding Title
 - **Severity**: Critical/High/Medium/Low/Informational
 - **Location**: `file.nr:L##`
-- **Description**: What the issue is
 - **Impact**: What could go wrong, with concrete scenario
 - **Root Cause**: Why this happens (reference protocol behavior if relevant)
 - **Recommendation**: How to fix
 ```
+
+For INVALID bug ideas: one line — why it's safe + the file:line that proves it.
 
 Write findings incrementally to `deep-review-findings.md`. Append to `bug-ideas.md` for any new ideas discovered during analysis.

@@ -89,7 +89,7 @@ Launch domain reviewer agents from `domain-reviewers` plugin:
 
 ## Output Format
 
-Produce a structured audit report:
+Follow the **Report Writing Style** in `references/conventions/agent-protocol.md`. The final report should be concise — no methodology recap, no restating scope, no generic vulnerability explanations.
 
 ```markdown
 # Security Audit Report
@@ -98,16 +98,16 @@ Produce a structured audit report:
 - **Contracts Reviewed**: [list]
 - **Solidity Version**: [version]
 - **Findings**: X Critical, Y High, Z Medium, W Low
+- [1-2 sentence architectural observation if relevant]
 
 ## Findings
 
 ### [C-01] Finding Title
 - **Severity**: Critical
 - **Location**: `ContractName.sol:L42`
-- **Description**: [what the issue is]
-- **Impact**: [what could go wrong]
+- **Impact**: [what could go wrong, quantified if possible]
 - **Proof of Concept**: [attack scenario or code]
-- **Recommendation**: [how to fix, with code example]
+- **Recommendation**: [specific fix for this code, not generic advice]
 
 ### [H-01] Finding Title
 ...

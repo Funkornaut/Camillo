@@ -26,6 +26,8 @@ When auditing, read this index first, then use targeted `Read` calls for the spe
 | Domain separators | `aztec-nr/aztec/src/authwit/auth.nr` | Top of file | `DOM_SEP__AUTHWIT_INNER`, `DOM_SEP__AUTHWIT_OUTER`, `DOM_SEP__AUTHWIT_NULLIFIER` |
 | Public authwit verification | `aztec-nr/aztec/src/authwit/auth.nr` | `assert_inner_hash_valid_authwit_public` | Public variant — checks storage instead of signature |
 
+**Nonce reuse asymmetry:** Private authwit consumption pushes a nullifier (line: `assert_inner_hash_valid_authwit`), making that authorization permanently spent. Public authwit consumption only reads a storage flag (`assert_inner_hash_valid_authwit_public`) — the flag can be re-set, so public authwits are replayable unless explicitly revoked after use.
+
 ## Gas Model
 
 | Concept | File | Key Lines | Notes |

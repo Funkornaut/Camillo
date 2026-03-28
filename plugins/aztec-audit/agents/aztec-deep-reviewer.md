@@ -63,6 +63,7 @@ For any contract using authwits:
 2. Is the outer hash binding sufficient? (consumer address included?)
 3. Can the inner hash be reused across different contexts?
 4. Is the nullifier scoping correct?
+5. Nonce reuse asymmetry: Public authwit nonces ARE reusable (authorization lives in mutable public storage and can be re-approved after consumption). Private authwit nonces are NOT reusable (consumption emits a nullifier, permanently preventing replay). Check whether the contract assumes uniform behavior across both domains, whether it revokes public authwits after one-time use, and whether it attempts to re-consume a private authwit.
 
 ## Output
 

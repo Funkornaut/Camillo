@@ -68,11 +68,13 @@ function _delegate(address implementation) internal {
 
 ### Pattern Comparison
 
-| Method | Gas Forwarded | On Failure | Safety |
-|--------|-------------|------------|--------|
-| `transfer()` | 2300 (fixed) | Reverts | UNSAFE (gas limit) |
-| `send()` | 2300 (fixed) | Returns false | UNSAFE (gas limit + often unchecked) |
-| `call{value: x}("")` | All remaining | Returns false | SAFE (if checked) |
+| Method | Gas Forwarded | On Failure | Safety | Solidity 0.9.0 |
+|--------|-------------|------------|--------|----------------|
+| `transfer()` | 2300 (fixed) | Reverts | UNSAFE (gas limit) | **REMOVED** |
+| `send()` | 2300 (fixed) | Returns false | UNSAFE (gas limit + often unchecked) | **REMOVED** |
+| `call{value: x}("")` | All remaining | Returns false | SAFE (if checked) | Supported |
+
+> **Deprecation:** `.transfer()` and `.send()` are removed in Solidity 0.9.0. The 2300 gas stipend was already unreliable after EIP-1884 repriced `SLOAD` to 800 gas. Use `.call{value: ...}("")` with reentrancy guards (CEI pattern or `nonReentrant` modifier) as the only forward-compatible approach.
 
 ### Recommended Pattern
 

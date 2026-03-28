@@ -374,6 +374,9 @@ For each token interaction:
 | CEI pattern compliance | YES | YES | PARTIAL | NO | YES |
 | Pull payment pattern | YES | YES | YES | NO | YES |
 | `transfer()`/`send()` (2300 gas) | UNRELIABLE | UNRELIABLE | NO | NO | NO |
+
+> **Note:** `transfer()` and `send()` are removed in Solidity 0.9.0. Do not rely on the 2300 gas stipend as a reentrancy guard — it was already unreliable after EIP-1884 and will not compile in future Solidity versions.
+
 | OpenZeppelin ReentrancyGuard (global) | YES | YES | NO | NO | YES |
 
 ### Recommendation Priority

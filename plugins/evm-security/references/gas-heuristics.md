@@ -437,7 +437,7 @@ The following appear in gas optimization guides but should be flagged as **dange
 
 - **Passing data via `gasprice`/`msg.value`** — security risk
 - **Branching on `gasleft()`** — unpredictable across networks
-- **`send()` without success check** — silent ether loss
+- **`send()` without success check** — silent ether loss (also: both `send()` and `transfer()` removed in Solidity 0.9.0)
 - **Making ALL functions payable** — accidental ether trapping
 - **External library jumping** — breaks on EVM upgrades
 - **Appending runtime bytecode** — incompatible with standard tooling

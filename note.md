@@ -4,17 +4,14 @@
 <!-- Tags: [simple] [complex] [idea] [explore] [done] [blocked] [in-review] -->
 <!-- Format: - [ ] [tag] description (target-plugin) -->
 
-### TODOs
-- [ ]
-
 ### Plugin Improvements
-- [ ] [simple] reduce report verbosity — reports contain too much info, trim the fluff (evm-security, aztec-audit)
-- [ ] [simple] remove Systematic Vulnerability Checklist from end of aztec report (aztec-audit)
-- [ ] [simple] add ether force-send detection — contracts that can't receive ether (evm-security/dos-skill)
-- [ ] [simple] note that `transfer` & `send` will be deprecated in Solidity 0.9.0 (evm-security)
-- [ ] [simple] add: aztec fee juice is non-transferable, bridged Aztec tokens from L1 (aztec-audit)
-- [ ] [simple] add: authwit nonces can be reused for public authwit but not private (aztec-audit)
-- [ ] [simple] poc builder should lean on existing tests to scaffold, not start from scratch (poc-builder)
+- [x] [done] reduce report verbosity — reports contain too much info, trim the fluff (evm-security, aztec-audit) — branch: build/reduce-report-verbosity
+- [x] [done] remove Systematic Vulnerability Checklist from end of aztec report (aztec-audit) — branch: build/remove-aztec-vuln-checklist
+- [x] [done] add ether force-send detection — contracts that can't receive ether (evm-security/dos-skill) — branch: build/force-send-ether-detection
+- [x] [done] note that `transfer` & `send` will be deprecated in Solidity 0.9.0 (evm-security) — branch: build/transfer-send-deprecation
+- [x] [done] add: aztec fee juice is non-transferable, bridged Aztec tokens from L1 (aztec-audit) — branch: build/aztec-fee-juice-info
+- [x] [done] add: authwit nonces can be reused for public authwit but not private (aztec-audit) — branch: build/authwit-nonce-reuse
+- [x] [done] poc builder should lean on existing tests to scaffold, not start from scratch (poc-builder) — committed directly to dev
 - [ ] [simple] spec compliance output too long (>1000 lines on OP:L2CM) — needs condensing (scope)
 - [ ] [simple] scope by file extension (.sol, .nr, etc) for targeted reviews (recon)
 - [ ] [complex] confidence/scoring system needs improvement (references/conventions)
@@ -52,6 +49,7 @@
 - [ ] [explore] https://github.com/BengalCatBalu/EIP-Security-Handbook — convert to skills
 - [ ] [explore] https://github.com/protocol-security/fuzztools — potential unlock for bug hunting
 - [ ] [explore] https://sherlock.xyz/post/rust-security-auditing-guide-2026 — rust audit guide
+- [ ] [explore] https://github.com/trailofbits/skills/tree/main/plugins/dimensional-analysis - dimensional analysis tool
 
 ### Completed
 - [x] [done] make git repo locally — on dev branch

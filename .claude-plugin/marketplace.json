@@ -85,12 +85,6 @@
       "version": "1.0.0",
       "description": "Adversarial peer review of audit reports via inline annotations. Debates disagreements, re-evaluates severity, builds calibration log.",
       "source": "./plugins/audit-feedback"
-    },
-    {
-      "name": "camillo-builder",
-      "version": "1.0.0",
-      "description": "Self-improving builder for the Camillo plugin suite. Reads backlog, triages items, implements changes.",
-      "source": "./plugins/camillo-builder"
     }
   ]
 }

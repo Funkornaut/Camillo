@@ -39,7 +39,7 @@ If not installed, the canonical install is:
 cargo install circomspect
 ```
 
-There is also an unofficial npm wrapper. Prefer cargo for the up-to-date binary.
+(requires a working Rust toolchain via `rustup`).
 
 If the project uses a non-default curve, confirm the value before running:
 
@@ -90,7 +90,7 @@ circomspect --verbose "$CIRCUIT_ROOT"
 circomspect --allow side-effect-free-assignment --allow shadowing-variable "$CIRCUIT_ROOT"
 ```
 
-`--allow` takes a result ID (one per `--allow`, repeatable). Use **only** when a finding is confirmed-not-applicable for that codebase — e.g., the `*Squared <== sig * sig` self-bind anchors flagged as side-effect-free are intentional. Always document the suppression reason in the report.
+`--allow` takes a result ID (one per `--allow`, repeatable). Use **only** when a finding is confirmed-not-applicable for that codebase — e.g., the `*Squared <== sig * sig` self-bind anchors flagged as side-effect-free are intentional. Always document the suppression reason in the report. Result-ID slugs are documented in [`doc/analysis_passes.md`](https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md); cross-check there if a suppression appears to do nothing.
 
 ### Include informational severity
 
@@ -110,7 +110,9 @@ Produces a standard SARIF document compatible with the VS Code Sarif Viewer exte
 
 ## Analysis Passes (the 14 detectors)
 
-| Result ID (approx.) | Severity | What It Detects |
+Result IDs below are sourced from upstream [`doc/analysis_passes.md`](https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md). Run `circomspect --verbose <path>` to confirm against the installed version — pass names occasionally evolve.
+
+| Result ID | Severity | What It Detects |
 |---|---|---|
 | `signal-assignment` | Warning | Unsafe `<--` not used for quadratic expressions — the original Tornado Cash bug class. |
 | `under-constrained-signal` | Warning | Intermediate signal that appears in only one constraint (so multiple witnesses can satisfy it). |
@@ -122,12 +124,10 @@ Produces a standard SARIF document compatible with the VS Code Sarif Viewer exte
 | `unconstrained-less-than` | Warning | `LessThan` with inputs not bounded — attackers craft "small" values via field overflow. |
 | `unconstrained-division` | Warning | Division without a non-zero divisor constraint — silent divide-by-zero on adversarial inputs. |
 | `bn254-specific-circuit` | Warning | Curve-hardcoded circomlib template used on a non-BN254 curve. |
-| `overly-complex-template` | Warning | Reviewer-ergonomics warning — high arg count or branching that reduces audit confidence. |
-| `bitwise-complement` | Warning | 256-bit complement on a ~254-bit field element — silently wrong. |
-| `field-element-arithmetic` | Info | Possible field-overflow / underflow in plain arithmetic. |
+| `overly-complex-function` | Warning | Reviewer-ergonomics warning — high cyclomatic complexity or argument count that reduces audit confidence. |
+| `bitwise-complement` | Warning | 256-bit complement (`~x`) on a ~254-bit field element — silently wrong. |
+| `field-element-arithmetic` | Info | Unvalidated arithmetic that may overflow / underflow in the field. |
 | `field-element-comparison` | Info | Comparison after field normalization — surprising semantics. |
-
-The exact result-ID strings are printed by `--verbose`. Cross-check against the [analysis_passes doc](https://github.com/trailofbits/circomspect/blob/main/doc/analysis_passes.md) — pass names occasionally evolve.
 
 ## High-priority follow-ups (always escalate)
 
@@ -159,7 +159,7 @@ Cases where suppressing with `--allow` is appropriate:
 
 - **`side-effect-free-assignment` on intentional anchors.** Pattern: `signal sigSquared; sigSquared <== sig * sig;` exists only to bind `sig` into a constraint. Comment the anchor; suppress per-file or globally with `--allow side-effect-free-assignment` only after every flagged site is confirmed.
 - **`bn254-specific-circuit` on a known BN254-only project.** If the trusted setup will only ever target BN254 and the build pipeline enforces it.
-- **`overly-complex-template` on a reviewed template.** Style only; suppress after review sign-off.
+- **`overly-complex-function` on a reviewed template.** Style only; suppress after review sign-off.
 
 ### Cases where the warning is almost always real
 
@@ -172,8 +172,14 @@ Cases where suppressing with `--allow` is appropriate:
 After applying a fix:
 
 ```bash
-circomspect --verbose "$CIRCUIT_ROOT" 2>&1 | tee circomspect.after.txt
-diff <(circomspect --verbose "$CIRCUIT_ROOT.before") circomspect.after.txt
+# 1. Capture a baseline before the fix.
+circomspect --verbose "$CIRCUIT_ROOT" > circomspect.before.txt 2>&1
+
+# 2. Apply the fix.
+
+# 3. Capture the post-fix state and diff.
+circomspect --verbose "$CIRCUIT_ROOT" > circomspect.after.txt 2>&1
+diff circomspect.before.txt circomspect.after.txt
 ```
 
 Expect the specific finding to disappear and no new findings to appear elsewhere. New findings post-fix usually mean the fix moved the bug rather than killing it.

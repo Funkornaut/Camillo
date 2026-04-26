@@ -74,7 +74,7 @@ Organized into four layers: **General** (any codebase), **Chain-specific** (EVM,
 |--------|-------------|--------------|
 | **evm-security** | Deep review, 5 vuln detection skills, gas optimization | `/variants` |
 | **aztec-audit** | Aztec/Noir security — recon, deep review, Aztec-specific checklist | — |
-| **circom-security** | Circom/zk circuit security — Groth16 soundness, signal binding | — |
+| **circom-security** | Circom/zk circuit security — Circomspect static analysis, Groth16 soundness, signal binding | — |
 
 ### Domain
 

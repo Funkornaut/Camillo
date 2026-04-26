@@ -56,7 +56,7 @@ Camillo/
 | poc-builder | EVM Tool | — | /poc command, poc-builder skill |
 | solodit-mcp | Tool | — | Solodit vulnerability DB search |
 | aztec-audit | Aztec Chain | scope | aztec-first-pass, aztec-deep-reviewer |
-| circom-security | Circom Chain | — | unbound-public-signals skill |
+| circom-security | Circom Chain | — | unbound-public-signals + circomspect skills |
 | audit-feedback | General | — | feedback-reviewer agent, /review-feedback command |
 
 ## Shared References

@@ -85,6 +85,12 @@
       "version": "1.0.0",
       "description": "Adversarial peer review of audit reports via inline annotations. Debates disagreements, re-evaluates severity, builds calibration log.",
       "source": "./plugins/audit-feedback"
+    },
+    {
+      "name": "circom-security",
+      "version": "0.1.0",
+      "description": "Circom circuit security review — Groth16 soundness, R1CS constraint completeness, signal binding, and common zk-SNARK bug classes.",
+      "source": "./plugins/circom-security"
     }
   ]
 }

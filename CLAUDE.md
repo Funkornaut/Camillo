@@ -28,6 +28,7 @@ Camillo/
 │   ├── poc-builder/                   # [EVM Tool] Forge PoC generation
 │   ├── solodit-mcp/                   # [Tool] Solodit DB search
 │   ├── aztec-audit/                   # [Aztec Chain] Aztec recon + deep-review
+│   ├── circom-security/               # [Circom Chain] Circom/zk circuit security skills
 │   └── audit-feedback/                # [General] Adversarial peer review of reports
 └── skills/                            # Trail of Bits community plugins (submodule)
 ```
@@ -55,6 +56,7 @@ Camillo/
 | poc-builder | EVM Tool | — | /poc command, poc-builder skill |
 | solodit-mcp | Tool | — | Solodit vulnerability DB search |
 | aztec-audit | Aztec Chain | scope | aztec-first-pass, aztec-deep-reviewer |
+| circom-security | Circom Chain | — | unbound-public-signals skill |
 | audit-feedback | General | — | feedback-reviewer agent, /review-feedback command |
 
 ## Shared References

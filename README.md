@@ -74,6 +74,7 @@ Organized into four layers: **General** (any codebase), **Chain-specific** (EVM,
 |--------|-------------|--------------|
 | **evm-security** | Deep review, 5 vuln detection skills, gas optimization | `/variants` |
 | **aztec-audit** | Aztec/Noir security — recon, deep review, Aztec-specific checklist | — |
+| **circom-security** | Circom/zk circuit security — Groth16 soundness, signal binding | — |
 
 ### Domain
 
@@ -184,6 +185,7 @@ Nine detection skills provide systematic coverage of known vulnerability classes
 | poc-builder | Tool | — | Yes |
 | solodit-mcp | Tool | — | Yes |
 | aztec-audit | Aztec | scope | Yes (better with scope) |
+| circom-security | Circom | — | Yes |
 | audit-feedback | General | — | Yes |
 | orchestrator | Pipeline | scope, recon, scout, chain plugin | No — coordinates other plugins |
 
@@ -196,6 +198,13 @@ Nine detection skills provide systematic coverage of known vulnerability classes
 - **ZK/Noir audit support** — Expand beyond Aztec to general zero-knowledge circuits
 - **Rust smart contract support** — Solana, NEAR, and other Rust-based chains
 - **Optimism-specific reviewer** — Monorepo navigation, storage layout JSONs, OP deploy/upgrade patterns
+- **Circom plugin expansion** — Additional bug-class skills beyond `unbound-public-signals`:
+  - Under-constrained signals (witness ambiguity, non-deterministic templates)
+  - Range-check omissions (field-overflow / `Num2Bits` misuse)
+  - Aliased / dual-witness signals
+  - Unsafe component reuse and template parameterization traps
+  - Trusted-setup contamination and verification-key staleness checks
+- **Circom first-pass / deep-reviewer agents** — Mirror the `evm-security` and `aztec-audit` agent layout
 
 ## Acknowledgments
 

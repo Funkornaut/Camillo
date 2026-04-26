@@ -162,11 +162,12 @@ assert(await snarkjs.groth16.verify(vkey, publicSignals, proof));
 
 If the final assert passes, the finding is confirmed and the PoC doubles as the exploit.
 
-## Hall of fame / write-ups
+## Resources For Other Issues
 
-- 0xPARC: common circom mistakes — category "unconstrained signals."
-- Veridise: "Unconstrained Public Signals" blog post.
-- Tornado Cash early audit: multiple findings in this class.
-- Semaphore: historical `signal_hash` binding fixes.
+- **0xPARC ZK Bug Tracker** — category "unconstrained signals". https://github.com/0xPARC/zk-bug-tracker
+- **Veridise — Unirep audit (Unconstrained Public Signals)**. https://developer.unirep.io/assets/files/VAR_Unirep-fd2248829d28ad53c4c2a01ef87d9015.pdf
+- **Trail of Bits — "It pays to be Circomspect"** (Tornado Cash `<--` vs `<==` MiMC bug, October 2019). https://blog.trailofbits.com/2022/09/15/it-pays-to-be-circomspect/
+- **Semaphore — `signal dummySquare <== message * message`** anchor pattern (canonical self-bind for a public input the circuit otherwise does not consume). https://github.com/semaphore-protocol/semaphore/blob/main/packages/circuits/src/semaphore.circom
+- **RareSkills ZK Book** — comprehensive zk-SNARK / Groth16 / circom reference, including R1CS construction, trusted setup, and circom soundness pitfalls. https://rareskills.io/zk-book
 
 When triaging similar patterns, lean on these precedents for severity framing.

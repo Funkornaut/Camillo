@@ -1,6 +1,6 @@
 ---
 name: circomspect
-description: Runs Trail of Bits' Circomspect static analyzer on Circom circuits via the local CLI. Covers all 14 analysis passes — unsafe `<--`, under-constrained intermediate signals, unused outputs, dead branches, non-strict Num2Bits, unconstrained LessThan / division, BN254-specific template misuse, side-effect-free assignments, shadowing, complement-on-field, field arithmetic / comparison surprises, and complexity warnings. Parses warnings or `--sarif-file` output, filters false positives with `--allow`, and complements the source-level findings with the R1CS-level checks in the `unbound-public-signals` skill. Use whenever auditing a circom project — first-pass sweep, validation after a fix, or before a trusted setup.
+description: Runs Trail of Bits' Circomspect static analyzer on Circom circuits via the local CLI. Parses warnings or SARIF output, filters false positives with `--allow`, and presents findings grouped by severity. Use when auditing a Circom project — first-pass sweep, post-fix validation, or pre-trusted-setup check. Covers all 14 detectors (unsafe `<--`, under-constrained signals, unused outputs, dead branches, non-strict Num2Bits, unconstrained LessThan / division, BN254-specific templates, side-effect-free assignments, shadowing, bitwise complement, field arithmetic / comparison, complexity). Complements the R1CS-level binding checks in `unbound-public-signals`.
 allowed-tools:
   - Bash
   - Read
@@ -36,10 +36,9 @@ which circomspect && circomspect --version
 If not installed, the canonical install is:
 
 ```bash
+# Requires a working Rust toolchain (install via https://rustup.rs first).
 cargo install circomspect
 ```
-
-(requires a working Rust toolchain via `rustup`).
 
 If the project uses a non-default curve, confirm the value before running:
 
@@ -216,7 +215,7 @@ Prefer SARIF when integrating into CI or generating a deduplicated report alongs
 
 ## Output Format
 
-Present Circomspect results as:
+Group findings by Circomspect's native severity (`Error` / `Warning` / `Info`), then surface the cross-cutting "High-priority follow-ups" list separately so reviewers do not have to re-derive it.
 
 ```markdown
 ## Circomspect Analysis
@@ -226,32 +225,41 @@ Present Circomspect results as:
 **Curve**: [BN254 / BLS12-381 / Goldilocks]
 **Files Analyzed**: [count]
 
-### Critical (must fix)
-| # | Result ID | Location | One-line | Why critical |
-|---|-----------|----------|----------|--------------|
+### High-priority escalations
+Findings matching the "High-priority follow-ups" list above (e.g. `signal-assignment` on a public output, `non-strict-binary-conversion` on calldata-driven inputs). Pull from the Errors/Warnings tables below; these need an immediate writeup.
 
-### Review Required (warnings)
+| # | Result ID | Location | One-line | Why escalated |
+|---|-----------|----------|----------|---------------|
+
+### Errors
 | # | Result ID | Location | One-line | Triage notes |
 |---|-----------|----------|----------|--------------|
 
-### Informational (suppressed unless `--level info`)
-[count] field-arithmetic / field-comparison findings.
+### Warnings
+| # | Result ID | Location | One-line | Triage notes |
+|---|-----------|----------|----------|--------------|
+
+### Info (only if `--level info` was used)
+[count] `field-element-arithmetic` / `field-element-comparison` findings — typically suppressed during fast triage.
 
 ### Suppressed
-| Result ID | Reason | Approver |
-|-----------|--------|----------|
+| Result ID | Justified by | Reason |
+|-----------|--------------|--------|
 
 ### Summary
 - **Errors**: X
 - **Warnings**: X
-- **Informational**: X
-- **Suppressed**: X (justified)
+- **Info**: X (or `n/a` if `--level info` not used)
+- **Suppressed**: X
+- **Escalations**: X (subset of Errors + Warnings)
 
 ### Recommended next steps
-- [ ] Address each Critical row before further audit work.
+- [ ] Resolve every escalation before further audit work.
 - [ ] Re-run Circomspect after fixes (`circomspect --verbose "$CIRCUIT_ROOT"`).
 - [ ] Run the `unbound-public-signals` skill against `component main` public inputs (Circomspect does not check VK-level binding).
 ```
+
+The "Escalations" table is a *view* over the Errors and Warnings tables, not a separate severity. A finding can appear in both — that is intentional, so the writeup driver and the severity counter agree.
 
 ## Troubleshooting
 

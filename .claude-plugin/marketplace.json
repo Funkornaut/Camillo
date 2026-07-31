@@ -4,32 +4,32 @@
     "name": "funkornaut"
   },
   "metadata": {
-    "version": "2.0.0",
-    "description": "Smart contract security audit plugins — modular marketplace"
+    "version": "3.0.0",
+    "description": "Smart contract security review plugins — modular marketplace (EVM v1)"
   },
   "plugins": [
     {
       "name": "scope",
       "version": "1.0.0",
-      "description": "Pre-code intelligence — define audit scope, gather docs/specs from Notion, run spec-to-code compliance, generate hypotheses for invariants, bug areas, and recommended tools.",
+      "description": "Pre-code intelligence — define audit scope, gather docs/specs from Notion, and run spec-to-code compliance.",
       "source": "./plugins/scope"
-    },
-    {
-      "name": "scout",
-      "version": "1.0.0",
-      "description": "Automated tool sweep — entry-point analysis, static analysis dispatch, invariant identification triggers, and tool recommendations.",
-      "source": "./plugins/scout"
     },
     {
       "name": "recon",
       "version": "1.0.0",
-      "description": "First-pass code review — architecture mapping, bug brainstorming, function micro-analysis, and deep context building.",
+      "description": "First-pass code review — architecture mapping, bug-idea generation, function micro-analysis, and deep context building.",
       "source": "./plugins/recon"
+    },
+    {
+      "name": "threat-modeling",
+      "version": "1.0.0",
+      "description": "Systematic threat model — assets, actors and privilege tiers, trust boundaries, and attack surface — produced as a standalone artifact before bug hunting begins.",
+      "source": "./plugins/threat-modeling"
     },
     {
       "name": "evm-security",
       "version": "1.0.0",
-      "description": "EVM/Solidity deep security review — adversarial bug validation, 5 fundamental vulnerability detection skills, gas optimization, and variant analysis.",
+      "description": "EVM/Solidity deep security review — adversarial bug validation, symmetry analysis, and variant hunting, backed by a shared EVM vulnerability reference library.",
       "source": "./plugins/evm-security"
     },
     {
@@ -41,26 +41,14 @@
     {
       "name": "domain-reviewers",
       "version": "1.0.0",
-      "description": "Protocol-type specialist reviewers (staking, DeFi, access control) and domain-adjacent vulnerability detection skills (oracle/flashloan, state invariants, signature replay, semantic guards).",
+      "description": "Generalized protocol-mechanics reviewer that dispatches by protocol type (staking, AMM, lending, vault) and a semantic-guard consistency analyzer.",
       "source": "./plugins/domain-reviewers"
     },
     {
       "name": "invariant-analysis",
       "version": "1.0.0",
-      "description": "Identify protocol invariants from code and adversarially find paths to break them. General-purpose — works on any codebase.",
+      "description": "Identify protocol invariants from code, formalize them into concrete win conditions, and adversarially find paths to break them. General-purpose.",
       "source": "./plugins/invariant-analysis"
-    },
-    {
-      "name": "invariant-forge",
-      "version": "1.0.0",
-      "description": "Generate Forge invariant tests from identified invariants. Writes runnable Solidity test contracts that attempt to break each invariant.",
-      "source": "./plugins/invariant-forge"
-    },
-    {
-      "name": "poc-builder",
-      "version": "1.0.0",
-      "description": "Standalone Forge PoC test generation for suspected vulnerabilities.",
-      "source": "./plugins/poc-builder"
     },
     {
       "name": "solodit-mcp",
@@ -69,28 +57,10 @@
       "source": "./plugins/solodit-mcp"
     },
     {
-      "name": "aztec-audit",
-      "version": "1.0.0",
-      "description": "Aztec/Noir smart contract security — first-pass recon, deep review, and Aztec-specific vulnerability checklist.",
-      "source": "./plugins/aztec-audit"
-    },
-    {
       "name": "orchestrator",
       "version": "1.0.0",
-      "description": "Full audit pipeline orchestrators — coordinates scope, scout, recon, and chain-specific review into end-to-end workflows. EVM and Aztec pipelines.",
+      "description": "Full EVM audit pipeline orchestrator — coordinates scope, recon, threat modeling, static analysis, deep review, and invariant analysis into an end-to-end workflow.",
       "source": "./plugins/orchestrator"
-    },
-    {
-      "name": "audit-feedback",
-      "version": "1.0.0",
-      "description": "Adversarial peer review of audit reports via inline annotations. Debates disagreements, re-evaluates severity, builds calibration log.",
-      "source": "./plugins/audit-feedback"
-    },
-    {
-      "name": "circom-security",
-      "version": "0.1.0",
-      "description": "Circom circuit security review — Groth16 soundness, R1CS constraint completeness, signal binding, and common zk-SNARK bug classes.",
-      "source": "./plugins/circom-security"
     }
   ]
 }

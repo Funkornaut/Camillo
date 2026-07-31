@@ -1,9 +1,0 @@
-{
-  "name": "circom-security",
-  "description": "Circom circuit security review — Groth16 soundness, R1CS constraint completeness, signal binding, and common zk-SNARK bug classes.",
-  "version": "0.1.0",
-  "author": {
-    "name": "funkornaut"
-  },
-  "license": "MIT"
-}

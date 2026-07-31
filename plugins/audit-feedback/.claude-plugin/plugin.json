@@ -1,9 +1,0 @@
-{
-  "name": "audit-feedback",
-  "description": "Adversarial peer review of audit reports via inline annotations. Debates your disagreements, re-evaluates severity, and builds a calibration log over time.",
-  "version": "0.1.0",
-  "author": {
-    "name": "funkornaut"
-  },
-  "license": "MIT"
-}

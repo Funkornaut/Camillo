@@ -8,21 +8,21 @@ Shared scoring framework for all vulnerability detection skills across the Camil
 
 ## Evidence Strength (0-1)
 
-| Score | Criteria |
-|-------|----------|
-| 1.0 | Concrete code path, no external dependencies |
-| 0.7 | Path depends on specific but achievable state |
-| 0.4 | Pattern-based theoretical vulnerability |
-| 0.1 | Heuristic suggestion without concrete evidence |
+| Score | Criteria                                       |
+| ----- | ---------------------------------------------- |
+| 1.0   | Concrete code path, no external dependencies   |
+| 0.7   | Path depends on specific but achievable state  |
+| 0.4   | Pattern-based theoretical vulnerability        |
+| 0.1   | Heuristic suggestion without concrete evidence |
 
 ## Exploit Feasibility (0-1)
 
-| Score | Criteria |
-|-------|----------|
-| 1.0 | PoC confirmed and executes successfully |
-| 0.7 | Requires specific achievable contract state |
-| 0.4 | Requires external conditions (oracle manipulation, MEV infra) |
-| 0.1 | Theoretically possible, practically infeasible |
+| Score | Criteria                                                      |
+| ----- | ------------------------------------------------------------- |
+| 1.0   | PoC confirmed and executes successfully                       |
+| 0.7   | Requires specific achievable contract state                   |
+| 0.4   | Requires external conditions (oracle manipulation, MEV infra) |
+| 0.1   | Theoretically possible, practically infeasible                |
 
 ## Impact Severity (1-5)
 
@@ -30,12 +30,12 @@ Shared scoring framework for all vulnerability detection skills across the Camil
 
 ## False Positive Rate Estimation
 
-| FP Rate | Context |
-|---------|---------|
-| 0.05 | Well-known patterns (reentrancy without guard) |
-| 0.15 | Moderate patterns (access control gaps) |
-| 0.40 | Weak patterns (potential front-running) |
-| 0.60 | Heuristic suggestions |
+| FP Rate | Context                                        |
+| ------- | ---------------------------------------------- |
+| 0.05    | Well-known patterns (reentrancy without guard) |
+| 0.15    | Moderate patterns (access control gaps)        |
+| 0.40    | Weak patterns (potential front-running)        |
+| 0.60    | Heuristic suggestions                          |
 
 ## Quick Examples
 
@@ -51,15 +51,20 @@ Shared scoring framework for all vulnerability detection skills across the Camil
 - < 30% in appendix
 - **Never suppress Impact >= 4 regardless of confidence**
 
-## Contract-Type Threat Engine Selection
+## Contract-Type Dispatch
 
-When dispatching vulnerability analysis, use this matrix to select relevant skills:
+Reviewers reason first and consult references on demand — this matrix points to the **vulnerability library folders**
+(`plugins/evm-security/references/vuln-library/`) and active skills most likely relevant per contract type. It is a
+starting aim, not a checklist to exhaust.
 
-| Contract Type | Primary Skills | Secondary Skills |
-|--------------|---------------|-----------------|
-| DeFi (DEX/lending/vault/staking) | oracle-flashloan, input-arithmetic, reentrancy-pattern, state-invariant | external-call, dos-griefing, semantic-guard |
-| Token (ERC20/721/1155) | external-call, input-arithmetic | reentrancy-pattern (callbacks), semantic-guard |
-| Governance/DAO | signature-replay, semantic-guard, state-invariant | dos-griefing (voting), oracle-flashloan (flash governance) |
-| NFT marketplace | reentrancy-pattern, external-call, signature-replay | input-arithmetic, dos-griefing |
-| Utility/Library | semantic-guard, input-arithmetic | — |
-| Proxy/Upgradeable | proxy-upgrade, semantic-guard, state-invariant | — |
+| Contract Type                    | Library folders to have open                                      | Skills/agents to consider                                         |
+| -------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| DeFi (DEX/lending/vault/staking) | `oracle-flashloan/`, `input-arithmetic/`, `reentrancy/`           | domain-mechanics-reviewer, invariant inference, symmetry-analysis |
+| Token (ERC20/721/1155)           | `external-calls/`, `input-arithmetic/`, `reentrancy/` (callbacks) | symmetry-analysis (mint/burn), semantic-guard                     |
+| Governance/DAO                   | `signature-replay/`, `dos-griefing/`                              | semantic-guard, invariant inference                               |
+| NFT marketplace                  | `reentrancy/`, `external-calls/`, `signature-replay/`             | symmetry-analysis                                                 |
+| Utility/Library                  | `input-arithmetic/`                                               | semantic-guard                                                    |
+| Proxy/Upgradeable                | `proxy-upgrade/`                                                  | semantic-guard, invariant inference                               |
+
+For every type: `deep-reviewer` runs the validation and the SWC backstop sweep; `invariant-identifier` (+ optional CTF
+challenge) covers accounting/state properties.

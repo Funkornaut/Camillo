@@ -1,45 +1,37 @@
-# EVM / Solidity Vulnerability Pattern Library
+# EVM / Solidity Vulnerability Pattern Index
 
-This index maps all vulnerability detection skills used in EVM security audits. Skills are split between `evm-security` (fundamental EVM patterns) and `domain-reviewers` (protocol-specific patterns).
+The v1 review set is process-first: the reasoning lives in the reviewer agents and skills, and the deep class-by-class
+knowledge lives in the **EVM vulnerability reference library** (`vuln-library/`), consulted on demand rather than run as
+a battery of detectors. This index points to both.
 
-## EVM Fundamental Skills (in `evm-security`)
+## Active skills (evm-security)
 
-### Reentrancy & Call Safety
-- **`evm-security:reentrancy-pattern-analysis`** — Classic, cross-function, cross-contract, read-only, and ERC-777/1155 callback reentrancy. CEI violation detection with call graph construction.
-  - References: `reentrancy-variants.md`, `case-studies.md`
-- **`evm-security:external-call-safety`** — Unchecked return values, weird ERC20 tokens (fee-on-transfer, rebasing, missing returns, blacklists), push vs pull patterns.
-  - References: `call-safety-patterns.md`, `weird-erc20.md`
+- **`symmetry-analysis`** — paired/inverse and batch-vs-single operations that fail to mirror (deposit/withdraw,
+  mint/burn, add/remove), where the asymmetry breaks an invariant or leaks value.
+- **`variant-analysis`** — after any confirmed finding, hunt sibling instances of the same root cause across the
+  codebase.
 
-### Arithmetic & Input Validation
-- **`evm-security:input-arithmetic-safety`** — Missing validations, division-before-multiplication, rounding direction exploitation, ERC4626 inflation, unsafe casting, unchecked blocks, dust amounts.
-  - References: `precision-patterns.md`, `validation-checklist.md`
+Deep adversarial validation is the `deep-reviewer` agent (evm-security); guard consistency is
+`domain-reviewers:semantic-guard-analysis`; protocol mechanics are `domain-reviewers:domain-mechanics-reviewer`;
+invariants and their CTF challenges are the `invariant-analysis` plugin.
 
-### DoS & Griefing
-- **`evm-security:dos-griefing-analysis`** — Unbounded loops, external call failure DoS, 63/64 gas griefing, storage bloat, timestamp griefing, selfdestruct force-feeding, block stuffing.
-  - References: `dos-patterns.md`, `gas-griefing-vectors.md`
+## Reference library (`vuln-library/`) — consult by class
 
-### Proxy & Upgrades
-- **`evm-security:proxy-upgrade-safety`** — Storage layout collisions, uninitialized implementations, function selector clashing, upgrade authorization, delegatecall context. Covers Transparent, UUPS, Beacon, Diamond patterns.
-  - References: `proxy-patterns.md`, `storage-collision-detection.md`
+See `vuln-library/README.md` for the full map. Folders:
 
-## Domain Detection Skills (in `domain-reviewers`)
+- `reentrancy/` — classic, cross-function, cross-contract, read-only, callback reentrancy.
+- `external-calls/` — unchecked returns, weird ERC20s (fee-on-transfer, rebasing, USDT), approve races, gas stipends.
+- `input-arithmetic/` — validation gaps, precision loss, rounding direction, ERC4626 inflation, unsafe casts.
+- `dos-griefing/` — unbounded loops, 63/64 rule, storage bloat, force-fed ether, push-vs-pull.
+- `proxy-upgrade/` — storage collisions, uninitialized implementations, selector clashes, delegatecall context.
+- `oracle-flashloan/` — oracle trust models, staleness, TWAP windows, flash-loan atomicity.
+- `signature-replay/` — replay taxonomy, EIP-712 domain separators, ecrecover edges, permit/permit2.
+- `swc-known-patterns.md` — SWC registry backstop sweep (run late, as a net).
 
-### Cryptographic & Signature
-- **`domain-reviewers:signature-replay-analysis`** — Five replay types (same-chain, cross-chain, cross-contract, nonce-skip, expired), EIP-712 domain separator verification, ecrecover edge cases, permit/permit2 safety.
-  - References: `replay-taxonomy.md`, `eip712-checklist.md`
+State-relationship / accounting bugs → the `invariant-analysis` inference method
+(`plugins/invariant-analysis/references/invariant-inference.md`).
 
-### Logic & Access Control
-- **`domain-reviewers:semantic-guard-analysis`** — Guard-state consistency analysis. Finds functions that violate the contract's own internal guard patterns (missing modifiers, forgotten checks).
-  - References: `case-studies.md`, `detection-algorithm.md`
+## Shared conventions
 
-### Oracle & Flash Loan
-- **`domain-reviewers:oracle-flashloan-analysis`** — Oracle trust hierarchy, Chainlink validation checklist, TWAP window analysis, flash loan attack surface, circular price dependencies.
-  - References: `oracle-types.md`, `flash-loan-vectors.md`
-
-### State & Accounting
-- **`domain-reviewers:state-invariant-detection`** — Infers mathematical relationships between state variables (sum, conservation, ratio, monotonic, synchronization), then finds functions that break them.
-  - References: `invariant-types.md`, `case-studies.md`
-
-## Shared Conventions
-- Output format and severity framework: `evm-security/references/shared-conventions.md`
-- Confidence scoring and dispatch matrix: `references/conventions/confidence-scoring.md`
+- Output format and severity: `evm-security/references/shared-conventions.md`
+- Confidence scoring and contract-type dispatch: `references/conventions/confidence-scoring.md`

@@ -1,9 +1,0 @@
-{
-  "name": "invariant-forge",
-  "description": "Generate Forge invariant tests from identified invariants. Takes output from invariant-analysis and writes runnable Solidity test contracts that attempt to break each invariant.",
-  "version": "1.0.0",
-  "author": {
-    "name": "funkornaut"
-  },
-  "license": "MIT"
-}

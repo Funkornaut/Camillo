@@ -1,27 +1,38 @@
 ---
 name: semantic-guard-analysis
-description: Detects logic vulnerabilities in smart contracts by analyzing guard-state consistency patterns. Identifies functions that bypass security checks (require, modifiers) that other functions consistently apply. Uses the Consistency Principle — a contract is its own specification. Use when auditing smart contracts for missing access controls, inconsistent pause checks, logic bugs, forgotten modifiers, or when traditional tools report no issues but logic errors may exist.
+description:
+  Detects logic vulnerabilities in smart contracts by analyzing guard-state consistency patterns. Identifies functions
+  that bypass security checks (require, modifiers) that other functions consistently apply. Uses the Consistency
+  Principle — a contract is its own specification. Use when auditing smart contracts for missing access controls,
+  inconsistent pause checks, logic bugs, forgotten modifiers, or when traditional tools report no issues but logic
+  errors may exist.
 ---
 
 # Semantic Guard Analysis
 
-Detect logic vulnerabilities by finding functions that **violate the contract's own internal guard patterns**. Unlike pattern-matching tools, this approach uses the contract's consistent behavior as its specification.
+Detect logic vulnerabilities by finding functions that **violate the contract's own internal guard patterns**. Unlike
+pattern-matching tools, this approach uses the contract's consistent behavior as its specification.
 
-Cross-references: `domain-reviewers:state-invariant-detection` (dual-layer analysis). For output format and severity, see `{baseDir}/../references/shared-conventions.md`.
+Pairs with the `invariant-analysis` inference method (`plugins/invariant-analysis/references/invariant-inference.md`): a
+missing guard that also breaks a state invariant is the most severe combination — see the combined-severity table in
+`{baseDir}/../references/shared-conventions.md`, which also defines the output format and severity framework.
 
 ## Core Principle: The Consistency Hypothesis
 
 > **"A smart contract is its own specification."**
 
-Instead of checking against external rules, analyze what the contract **claims to enforce**, then find where it **breaks its own rules**.
+Instead of checking against external rules, analyze what the contract **claims to enforce**, then find where it **breaks
+its own rules**.
 
-> If a critical state variable is protected by a security check in 90% of functions, the 10% without that check are likely vulnerabilities.
+> If a critical state variable is protected by a security check in 90% of functions, the 10% without that check are
+> likely vulnerabilities.
 
 ## The Three-Phase Detection Architecture
 
 ### Phase 1: AST Extraction & State Mapping
 
-Parse the Solidity code and build a **State Interaction Matrix**. For each state variable, track every function that touches it:
+Parse the Solidity code and build a **State Interaction Matrix**. For each state variable, track every function that
+touches it:
 
 ```
 State Variable: balance
@@ -32,6 +43,7 @@ State Variable: balance
 ```
 
 **Extract guard sources:**
+
 - Modifier chains (`onlyOwner`, `nonReentrant`, `whenNotPaused`)
 - Explicit `require` statements
 - Conditional branches gating state changes
@@ -76,22 +88,23 @@ For each state variable S that can be modified:
 
 **Threshold-Based Inference:**
 
-| Guard Frequency | Classification | Action |
-|-----------------|---------------|--------|
-| >= 80% | Strong Invariant | Flag violations as HIGH/CRITICAL |
-| 50-79% | Weak Invariant | Flag violations as MEDIUM |
-| < 50% | No Pattern | Ignore (too inconsistent) |
+| Guard Frequency | Classification   | Action                           |
+| --------------- | ---------------- | -------------------------------- |
+| >= 80%          | Strong Invariant | Flag violations as HIGH/CRITICAL |
+| 50-79%          | Weak Invariant   | Flag violations as MEDIUM        |
+| < 50%           | No Pattern       | Ignore (too inconsistent)        |
 
 **Severity Classification:**
 
-| Bypass Type | Severity |
-|-------------|----------|
+| Bypass Type                                                    | Severity     |
+| -------------------------------------------------------------- | ------------ |
 | Strong invariant on financial state (`balance`, `totalSupply`) | **Critical** |
-| Strong invariant on access control (`owner`, admin roles) | **High** |
-| Weak invariant on any state | **Medium** |
-| Inconsistent pattern with no security implications | **Low/Info** |
+| Strong invariant on access control (`owner`, admin roles)      | **High**     |
+| Weak invariant on any state                                    | **Medium**   |
+| Inconsistent pattern with no security implications             | **Low/Info** |
 
 **Context-Aware Filtering:**
+
 - Constructor and `initialize()` may legitimately bypass patterns
 - `view`/`pure` functions cannot modify state — skip
 - Proxy pattern `delegatecall` requires special handling
@@ -101,12 +114,12 @@ For each state variable S that can be modified:
 
 Not all "bypasses" are vulnerabilities. Apply role-based filtering:
 
-| Role Level | Scrutiny | Rationale |
-|------------|----------|-----------|
-| Public functions | Highest | Must follow all established patterns |
-| Owner/Admin functions | Medium | May bypass operational guards, must be consistent with each other |
-| Emergency functions | Lower | Designed for exceptional cases |
-| Internal functions | Context-dependent | Analyze based on callers |
+| Role Level            | Scrutiny          | Rationale                                                         |
+| --------------------- | ----------------- | ----------------------------------------------------------------- |
+| Public functions      | Highest           | Must follow all established patterns                              |
+| Owner/Admin functions | Medium            | May bypass operational guards, must be consistent with each other |
+| Emergency functions   | Lower             | Designed for exceptional cases                                    |
+| Internal functions    | Context-dependent | Analyze based on callers                                          |
 
 **Filtering Rule:**
 
@@ -156,8 +169,8 @@ Confidence: 66.7% (2/3 functions check paused)
 Severity: HIGH (financial state + admin bypass of safety mechanism)
 ```
 
-For more case studies, see [{baseDir}/references/case-studies.md]({baseDir}/references/case-studies.md).
-For the full detection algorithm, see [{baseDir}/references/detection-algorithm.md]({baseDir}/references/detection-algorithm.md).
+For more case studies, see [{baseDir}/references/case-studies.md]({baseDir}/references/case-studies.md). For the full
+detection algorithm, see [{baseDir}/references/detection-algorithm.md]({baseDir}/references/detection-algorithm.md).
 
 ## Rationalizations to Reject
 

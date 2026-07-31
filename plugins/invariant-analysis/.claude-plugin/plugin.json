@@ -1,6 +1,6 @@
 {
   "name": "invariant-analysis",
-  "description": "Identify protocol invariants from code and adversarially find paths to break them. General-purpose — works on any codebase, not just EVM.",
+  "description": "Identify protocol invariants from code, formalize the high-value ones into concrete CTF-style win conditions, and adversarially try to break them. General-purpose analysis; the CTF challenge builds a Foundry harness to capture the flag.",
   "version": "1.0.0",
   "author": {
     "name": "funkornaut"

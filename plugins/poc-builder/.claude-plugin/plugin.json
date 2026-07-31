@@ -1,9 +1,0 @@
-{
-  "name": "poc-builder",
-  "description": "Standalone Forge PoC test generation for suspected vulnerabilities.",
-  "version": "1.0.0",
-  "author": {
-    "name": "funkornaut"
-  },
-  "license": "MIT"
-}

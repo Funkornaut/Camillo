@@ -1,74 +1,48 @@
-# Vulnerability Analysis — Shared Conventions
+# EVM Security — Shared Conventions
 
-Shared output format, severity framework, and cross-reference map for all 9 vulnerability detection skills.
+Shared output format and severity framework for the evm-security plugin (`deep-reviewer`, `symmetry-analysis`,
+`variant-analysis`).
 
 ## Output Format
-
-All skills produce findings in this format:
 
 ```markdown
 ### Finding: [Title]
 
-**Function:** `functionName()` at `Contract.sol:L##`
-**Category:** [Skill-specific category]
-**Severity:** [CRITICAL | HIGH | MEDIUM | LOW]
+**Function:** `functionName()` at `Contract.sol:L##` **Category:** [reviewer-specific category] **Severity:** [CRITICAL
+| HIGH | MEDIUM | LOW]
 
-**Issue:**
-[Description of the vulnerability]
+**Issue:** [description]
 
-**Vulnerable Code:**
-[Code snippet showing the issue]
+**Vulnerable Code:** [snippet]
 
-**Attack Scenario:**
-1. [Step-by-step exploitation]
+**Attack Scenario:** 1. [step-by-step]
 
-**Impact:**
-[Quantified risk — funds at risk, state corruption, DoS duration]
+**Impact:** [quantified — funds at risk, state corruption, DoS duration]
 
-**Recommendation:**
-[Specific fix with code example]
+**Recommendation:** [specific fix with code]
 ```
 
-For Critical/High findings with concrete exploit paths, invoke `poc-builder:poc-builder` to generate a Forge test.
+For Critical/High findings with a concrete exploit path, write a **PoC-ready attack sequence** (calls, order, actors,
+success assertion) into the finding — detailed enough to become a Forge test without re-derivation. Do not generate the
+test code here (runnable PoC/harness generation is the `invariant-analysis` CTF challenge or an out-of-scope
+deliverable).
 
 ## Severity Framework
 
-| Severity | Criteria | Examples |
-|----------|----------|---------|
-| **CRITICAL** | Direct fund loss, complete system compromise | Reentrancy drain, unauthorized upgrade, broken accounting |
-| **HIGH** | Significant loss, privilege escalation, permanent DoS | Oracle manipulation, missing access control, storage collision |
-| **MEDIUM** | Griefing, conditional exploitation, limited impact | Dust amount exploitation, timestamp griefing, weak TWAP |
-| **LOW/INFO** | Best practice, no direct security impact | Missing events, gas optimization, code clarity |
+| Severity     | Criteria                                              | Examples                                                       |
+| ------------ | ----------------------------------------------------- | -------------------------------------------------------------- |
+| **CRITICAL** | Direct fund loss, complete system compromise          | Reentrancy drain, unauthorized upgrade, broken accounting      |
+| **HIGH**     | Significant loss, privilege escalation, permanent DoS | Oracle manipulation, missing access control, storage collision |
+| **MEDIUM**   | Griefing, conditional exploitation, limited impact    | Dust exploitation, timestamp griefing, weak TWAP               |
+| **LOW/INFO** | Best practice, no direct security impact              | Missing events, code clarity                                   |
 
 ## Confidence Scoring
 
-For each finding, compute: `Confidence = (Evidence x Feasibility x Impact) / FP_Rate`
+For each finding, compute `Confidence = (Evidence × Feasibility × Impact) / FP_Rate`. See
+`references/conventions/confidence-scoring.md` for the full rubric.
 
-See `references/conventions/confidence-scoring.md` for the full scoring rubric.
+## Depth on demand
 
-## Cross-Reference Map
-
-Skills frequently overlap. Use these cross-references to avoid duplicate work:
-
-| If analyzing... | Primary skill | Also check |
-|----------------|--------------|------------|
-| External calls + state ordering | `evm-security:reentrancy-pattern-analysis` | `evm-security:external-call-safety` |
-| Token transfers + weird behaviors | `evm-security:external-call-safety` | `evm-security:reentrancy-pattern-analysis` (ERC-777 callbacks) |
-| Signatures + replay | `domain-reviewers:signature-replay-analysis` | — |
-| Missing guards + access control | `domain-reviewers:semantic-guard-analysis` | `domain-reviewers:state-invariant-detection` (dual-layer) |
-| Math + rounding + input validation | `evm-security:input-arithmetic-safety` | `domain-reviewers:oracle-flashloan-analysis` (ERC-4626 inflation) |
-| Price feeds + flash loans | `domain-reviewers:oracle-flashloan-analysis` | `evm-security:input-arithmetic-safety` (rounding) |
-| Accounting + supply tracking | `domain-reviewers:state-invariant-detection` | `domain-reviewers:semantic-guard-analysis` (dual-layer) |
-| Loops + gas + griefing | `evm-security:dos-griefing-analysis` | `evm-security:external-call-safety` (push vs pull) |
-| Proxy + storage + upgrades | `evm-security:proxy-upgrade-safety` | `domain-reviewers:semantic-guard-analysis` (initialization) |
-
-## Dual-Layer Analysis
-
-`semantic-guard-analysis` (Layer 1) + `state-invariant-detection` (Layer 2) are designed to work together:
-
-| Layer 1 Result | Layer 2 Result | Combined Severity |
-|----------------|----------------|-------------------|
-| Missing Guard | Breaks Invariant | **CRITICAL** |
-| Missing Guard | No Invariant Break | **HIGH** |
-| No Guard Issue | Breaks Invariant | **HIGH** |
-| No Guard Issue | No Invariant Break | **LOW/INFO** |
+For class-specific mechanics and edge cases, pull the matching folder from the EVM vulnerability reference library
+(`vuln-library/`, mapped in its `README.md`). For accounting/state-relationship bugs, use the `invariant-analysis`
+inference method. Reach for these when the code gives you a reason — not as a checklist.

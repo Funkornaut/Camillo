@@ -1,6 +1,6 @@
 {
   "name": "domain-reviewers",
-  "description": "Protocol-type specialist reviewers (staking, DeFi, access control) and domain-adjacent vulnerability detection skills (oracle/flashloan, state invariants, signature replay, semantic guards).",
+  "description": "Generalized protocol-mechanics reviewer that dispatches by protocol type (staking, AMM, lending, vault) and runs one adversarial value-flow process, plus a semantic-guard consistency analyzer.",
   "version": "1.0.0",
   "author": {
     "name": "funkornaut"

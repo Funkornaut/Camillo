@@ -33,6 +33,12 @@
       "source": "./plugins/evm-security"
     },
     {
+      "name": "solana-security",
+      "version": "1.0.0",
+      "description": "Solana program security audit skills — program-level vulnerability categories, flash loan introspection, bonding curve/AMM math, lamport transfer safety, multisig signer safety, and the Safe Solana Builder ruleset. Covers Anchor, Native Rust, and Pinocchio.",
+      "source": "./plugins/solana-security"
+    },
+    {
       "name": "static-analysis",
       "version": "1.0.0",
       "description": "Slither and Aderyn static analysis agents with intelligent false-positive filtering and cross-tool deduplication.",

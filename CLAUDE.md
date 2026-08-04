@@ -40,17 +40,17 @@ Camillo/
 
 ## Plugin Dependencies
 
-| Plugin | Depends On | What It Adds |
-|--------|-----------|--------------|
-| scope | — | /scope, /spec-compliance, Notion context, templates |
-| recon | scope | sc-first-pass, function-analyzer, /audit-context |
-| threat-modeling | — | /threat-model, threat-modeling skill (assets/actors/boundaries/attack surface) |
-| orchestrator | scope, recon, threat-modeling, evm-security | /evm-security-audit |
-| evm-security | — | deep-reviewer, symmetry-analysis, variant-analysis, /variants, EVM vuln reference library |
-| static-analysis | — | slither-analyst, aderyn-analyst |
-| domain-reviewers | — | domain-mechanics-reviewer, semantic-guard-analysis |
-| invariant-analysis | — | invariant-identifier, invariant inference, /ctf challenge |
-| solodit-mcp | — | Solodit vulnerability DB search |
+| Plugin             | Depends On                                  | What It Adds                                                                              |
+| ------------------ | ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| scope              | —                                           | /scope, /spec-compliance, Notion context, templates                                       |
+| recon              | scope                                       | sc-first-pass, function-analyzer, /audit-context                                          |
+| threat-modeling    | —                                           | /threat-model, threat-modeling skill (assets/actors/boundaries/attack surface)            |
+| orchestrator       | scope, recon, threat-modeling, evm-security | /evm-security-audit                                                                       |
+| evm-security       | —                                           | deep-reviewer, symmetry-analysis, variant-analysis, /variants, EVM vuln reference library |
+| static-analysis    | —                                           | slither-analyst, aderyn-analyst                                                           |
+| domain-reviewers   | —                                           | domain-mechanics-reviewer, semantic-guard-analysis                                        |
+| invariant-analysis | —                                           | invariant-identifier, invariant inference, /ctf challenge                                 |
+| solodit-mcp        | —                                           | Solodit vulnerability DB search, solodit-search skill (prior-art lookup)                  |
 
 ## Shared References
 

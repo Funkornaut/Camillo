@@ -50,6 +50,11 @@ Camillo is a Claude Code plugin marketplace. To install:
 
 3. Reload plugins in Claude Code with `/reload-plugins`.
 
+If you're enabling `solodit-mcp`, build the server once (`cd plugins/solodit-mcp && npm install && npm run build`), then
+provide `SOLODIT_API_KEY` (get one at solodit.cyfrin.io → account dropdown → API Keys) either by copying
+`plugins/solodit-mcp/.env.example` to `.env` and filling it in, or by exporting it in the shell Claude Code launches
+from. `.env` is gitignored — the key never gets committed. The server reads it at launch; without it every call 401s.
+
 Every plugin can be installed independently. The dependency table below shows what works standalone and what benefits
 from other plugins.
 
@@ -125,15 +130,16 @@ the code gives them a reason to. What remains is methodology:
 
 ## Skills
 
-| Skill                       | Plugin             | Covers                                                                  |
-| --------------------------- | ------------------ | ----------------------------------------------------------------------- |
-| **threat-modeling**         | threat-modeling    | Assets, actors/privilege, trust boundaries, attack surface              |
-| **symmetry-analysis**       | evm-security       | Paired/inverse & batch-vs-single operation asymmetries                  |
-| **variant-analysis**        | evm-security       | Hunt sibling instances of a confirmed finding                           |
-| **semantic-guard-analysis** | domain-reviewers   | Guard-state consistency; missing/bypassed checks                        |
-| **ctf-challenge**           | invariant-analysis | Formalize an invariant into a win condition and try to capture the flag |
-| **spec-to-code-compliance** | scope              | Code-vs-spec/whitepaper gap analysis                                    |
-| **audit-context-building**  | recon              | Deep architectural context before bug hunting                           |
+| Skill                       | Plugin             | Covers                                                                                     |
+| --------------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
+| **threat-modeling**         | threat-modeling    | Assets, actors/privilege, trust boundaries, attack surface                                 |
+| **symmetry-analysis**       | evm-security       | Paired/inverse & batch-vs-single operation asymmetries                                     |
+| **variant-analysis**        | evm-security       | Hunt sibling instances of a confirmed finding                                              |
+| **semantic-guard-analysis** | domain-reviewers   | Guard-state consistency; missing/bypassed checks                                           |
+| **ctf-challenge**           | invariant-analysis | Formalize an invariant into a win condition and try to capture the flag                    |
+| **spec-to-code-compliance** | scope              | Code-vs-spec/whitepaper gap analysis                                                       |
+| **audit-context-building**  | recon              | Deep architectural context before bug hunting                                              |
+| **solodit-search**          | solodit-mcp        | Prior-art lookup — validate bug ideas and ground domain review against real audit findings |
 
 ## EVM Vulnerability Reference Library
 

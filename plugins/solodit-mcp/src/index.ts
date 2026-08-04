@@ -2,8 +2,19 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import dotenv from "dotenv";
+import * as path from "node:path";
 
 // --- Config ---
+
+// Load plugins/solodit-mcp/.env regardless of the cwd Claude Code launches from.
+// override: true is required — mcp-servers/solodit.mcp.json declares SOLODIT_API_KEY with
+// an empty-string default ("${SOLODIT_API_KEY:-}"), so Claude Code always pre-sets the key
+// to "" in this process's env before we get here. dotenv's default (don't override existing
+// keys) would treat that "" as already-set and silently skip loading the real value from .env.
+// quiet: true is also required — dotenv writes an unsuppressed banner to stdout otherwise,
+// which corrupts the MCP stdio JSON-RPC stream.
+dotenv.config({ path: path.join(__dirname, "..", ".env"), quiet: true, override: true });
 
 const BASE_URL = "https://solodit.cyfrin.io/api/v1/solodit";
 const API_KEY = process.env.SOLODIT_API_KEY ?? "";
@@ -11,7 +22,7 @@ const API_KEY = process.env.SOLODIT_API_KEY ?? "";
 if (!API_KEY) {
   console.error(
     "WARNING: SOLODIT_API_KEY not set. All requests will fail with 401. " +
-      "Get a key at https://solodit.cyfrin.io → dropdown → API Keys."
+      "Get a key at https://solodit.cyfrin.io → dropdown → API Keys.",
   );
 }
 
@@ -61,16 +72,14 @@ function formatFinding(f: any) {
     firm: f.firm_name ?? f.auditfirms_auditfirm?.name ?? null,
     protocol: f.protocol_name ?? f.protocols_protocol?.name ?? null,
     protocolCategories: (f.protocols_protocol?.protocols_protocolcategoryscore ?? []).map(
-      (c: any) => c.protocols_protocolcategory?.title
+      (c: any) => c.protocols_protocolcategory?.title,
     ),
     tags: (f.issues_issuetagscore ?? []).map((t: any) => t.tags_tag?.title),
     reportDate: f.report_date,
     qualityScore: f.quality_score,
     rarityScore: f.general_score,
     findersCount: f.finders_count,
-    finders: (f.issues_issue_finders ?? []).map(
-      (i: any) => i.wardens_warden?.handle
-    ),
+    finders: (f.issues_issue_finders ?? []).map((i: any) => i.wardens_warden?.handle),
     sourceLink: f.source_link,
     githubLink: f.github_link,
     pdfLink: f.pdf_link,
@@ -85,24 +94,19 @@ function buildFilters(params: any) {
 
   if (params.keywords) filters.keywords = params.keywords;
   if (params.impact) filters.impact = params.impact;
-  if (params.firms)
-    filters.firms = params.firms.map((v: string) => ({ value: v }));
-  if (params.tags)
-    filters.tags = params.tags.map((v: string) => ({ value: v }));
+  if (params.firms) filters.firms = params.firms.map((v: string) => ({ value: v }));
+  if (params.tags) filters.tags = params.tags.map((v: string) => ({ value: v }));
   if (params.protocol) filters.protocol = params.protocol;
   if (params.protocolCategory)
     filters.protocolCategory = params.protocolCategory.map((v: string) => ({
       value: v,
     }));
-  if (params.languages)
-    filters.languages = params.languages.map((v: string) => ({ value: v }));
+  if (params.languages) filters.languages = params.languages.map((v: string) => ({ value: v }));
   if (params.user) filters.user = params.user;
   if (params.minFinders) filters.minFinders = String(params.minFinders);
   if (params.maxFinders) filters.maxFinders = String(params.maxFinders);
-  if (params.qualityScore !== undefined)
-    filters.qualityScore = params.qualityScore;
-  if (params.rarityScore !== undefined)
-    filters.rarityScore = params.rarityScore;
+  if (params.qualityScore !== undefined) filters.qualityScore = params.qualityScore;
+  if (params.rarityScore !== undefined) filters.rarityScore = params.rarityScore;
   if (params.sortField) filters.sortField = params.sortField;
   if (params.sortDirection) filters.sortDirection = params.sortDirection;
 
@@ -128,10 +132,7 @@ server.tool(
   "search_findings",
   "Search Solodit's database of smart contract audit findings with granular filters. Returns matching findings with metadata. Use this to find known vulnerabilities by keyword, impact, audit firm, tags, protocol, language, date range, and quality/rarity scores.",
   {
-    keywords: z
-      .string()
-      .optional()
-      .describe("Search in title and content (e.g. 'reentrancy', 'oracle manipulation')"),
+    keywords: z.string().optional().describe("Search in title and content (e.g. 'reentrancy', 'oracle manipulation')"),
     impact: z
       .array(z.enum(["HIGH", "MEDIUM", "LOW", "GAS"]))
       .optional()
@@ -140,62 +141,32 @@ server.tool(
       .array(z.string())
       .optional()
       .describe(
-        "Filter by audit firm names (e.g. ['Cyfrin', 'Sherlock', 'Code4rena', 'Trail of Bits', 'OpenZeppelin', 'Spearbit', 'Pashov Audit Group'])"
+        "Filter by audit firm names (e.g. ['Cyfrin', 'Sherlock', 'Code4rena', 'Trail of Bits', 'OpenZeppelin', 'Spearbit', 'Pashov Audit Group'])",
       ),
     tags: z
       .array(z.string())
       .optional()
       .describe(
-        "Filter by vulnerability tags (e.g. ['Reentrancy', 'Oracle', 'Access Control', 'Flash Loan', 'Price Manipulation', 'DOS', 'Logic Error', 'Front-running'])"
+        "Filter by vulnerability tags (e.g. ['Reentrancy', 'Oracle', 'Access Control', 'Flash Loan', 'Price Manipulation', 'DOS', 'Logic Error', 'Front-running'])",
       ),
-    protocol: z
-      .string()
-      .optional()
-      .describe("Filter by protocol name, partial match (e.g. 'Uniswap', 'Aave')"),
+    protocol: z.string().optional().describe("Filter by protocol name, partial match (e.g. 'Uniswap', 'Aave')"),
     protocolCategory: z
       .array(z.string())
       .optional()
       .describe(
-        "Filter by protocol categories (e.g. ['DeFi', 'NFT', 'Lending', 'DEX', 'Staking', 'Bridge', 'Governance', 'Yield Aggregator'])"
+        "Filter by protocol categories (e.g. ['DeFi', 'NFT', 'Lending', 'DEX', 'Staking', 'Bridge', 'Governance', 'Yield Aggregator'])",
       ),
     languages: z
       .array(z.string())
       .optional()
       .describe("Filter by language (e.g. ['Solidity', 'Rust', 'Cairo', 'Vyper', 'Move'])"),
-    user: z
-      .string()
-      .optional()
-      .describe("Filter by finder/auditor handle, partial match"),
-    minFinders: z
-      .number()
-      .int()
-      .optional()
-      .describe("Minimum number of auditors who found the issue"),
-    maxFinders: z
-      .number()
-      .int()
-      .optional()
-      .describe("Maximum number of auditors who found the issue"),
-    qualityScore: z
-      .number()
-      .min(0)
-      .max(5)
-      .optional()
-      .describe("Minimum quality score (0-5). Default: 1"),
-    rarityScore: z
-      .number()
-      .min(0)
-      .max(5)
-      .optional()
-      .describe("Minimum rarity score (0-5). Default: 1"),
-    sortField: z
-      .enum(["Recency", "Quality", "Rarity"])
-      .optional()
-      .describe("Sort by field. Default: 'Recency'"),
-    sortDirection: z
-      .enum(["Desc", "Asc"])
-      .optional()
-      .describe("Sort direction. Default: 'Desc'"),
+    user: z.string().optional().describe("Filter by finder/auditor handle, partial match"),
+    minFinders: z.number().int().optional().describe("Minimum number of auditors who found the issue"),
+    maxFinders: z.number().int().optional().describe("Maximum number of auditors who found the issue"),
+    qualityScore: z.number().min(0).max(5).optional().describe("Minimum quality score (0-5). Default: 1"),
+    rarityScore: z.number().min(0).max(5).optional().describe("Minimum rarity score (0-5). Default: 1"),
+    sortField: z.enum(["Recency", "Quality", "Rarity"]).optional().describe("Sort by field. Default: 'Recency'"),
+    sortDirection: z.enum(["Desc", "Asc"]).optional().describe("Sort direction. Default: 'Desc'"),
     reportedWithin: z
       .enum(["30", "60", "90", "alltime"])
       .optional()
@@ -205,13 +176,7 @@ server.tool(
       .optional()
       .describe("Findings reported after this ISO date (YYYY-MM-DD). Overrides reportedWithin."),
     page: z.number().int().min(1).optional().describe("Page number. Default: 1"),
-    pageSize: z
-      .number()
-      .int()
-      .min(1)
-      .max(100)
-      .optional()
-      .describe("Results per page (1-100). Default: 50"),
+    pageSize: z.number().int().min(1).max(100).optional().describe("Results per page (1-100). Default: 50"),
   },
   async (params) => {
     try {
@@ -247,7 +212,7 @@ server.tool(
                 results,
               },
               null,
-              2
+              2,
             ),
           },
         ],
@@ -258,7 +223,7 @@ server.tool(
         isError: true,
       };
     }
-  }
+  },
 );
 
 // Tool: Get full finding by slug
@@ -266,9 +231,7 @@ server.tool(
   "get_finding",
   "Retrieve the full details of a Solodit finding by slug. Returns the complete vulnerability report including full markdown content, impact, audit firm, protocol, tags, finders, and all links. Use after search_findings to read the full report.",
   {
-    slug: z
-      .string()
-      .describe("The finding slug from search_findings results"),
+    slug: z.string().describe("The finding slug from search_findings results"),
   },
   async ({ slug }) => {
     try {
@@ -279,15 +242,11 @@ server.tool(
         filters: { keywords: slug },
       });
 
-      const finding = (data.findings ?? []).find(
-        (f: any) => f.slug === slug
-      );
+      const finding = (data.findings ?? []).find((f: any) => f.slug === slug);
 
       if (!finding) {
         return {
-          content: [
-            { type: "text" as const, text: `No finding found for slug: ${slug}` },
-          ],
+          content: [{ type: "text" as const, text: `No finding found for slug: ${slug}` }],
           isError: true,
         };
       }
@@ -306,7 +265,7 @@ server.tool(
         isError: true,
       };
     }
-  }
+  },
 );
 
 // Tool: Find similar known vulnerabilities
@@ -317,27 +276,15 @@ server.tool(
     description: z
       .string()
       .describe(
-        "Describe the vulnerability pattern (e.g. 'first depositor inflation attack on ERC4626 vault', 'price oracle manipulation via flash loan in lending protocol', 'cross-chain message replay')"
+        "Describe the vulnerability pattern (e.g. 'first depositor inflation attack on ERC4626 vault', 'price oracle manipulation via flash loan in lending protocol', 'cross-chain message replay')",
       ),
     impact: z
       .array(z.enum(["HIGH", "MEDIUM", "LOW", "GAS"]))
       .optional()
       .describe("Impact filter. Defaults to ['HIGH', 'MEDIUM']"),
-    tags: z
-      .array(z.string())
-      .optional()
-      .describe("Additional tag filters to narrow results"),
-    protocolCategory: z
-      .array(z.string())
-      .optional()
-      .describe("Protocol category filter (e.g. ['DeFi', 'Lending'])"),
-    maxResults: z
-      .number()
-      .int()
-      .min(1)
-      .max(100)
-      .optional()
-      .describe("Max results to return. Default: 10"),
+    tags: z.array(z.string()).optional().describe("Additional tag filters to narrow results"),
+    protocolCategory: z.array(z.string()).optional().describe("Protocol category filter (e.g. ['DeFi', 'Lending'])"),
+    maxResults: z.number().int().min(1).max(100).optional().describe("Max results to return. Default: 10"),
   },
   async ({ description, impact, tags, protocolCategory, maxResults }) => {
     try {
@@ -384,7 +331,7 @@ server.tool(
                 results,
               },
               null,
-              2
+              2,
             ),
           },
         ],
@@ -395,7 +342,7 @@ server.tool(
         isError: true,
       };
     }
-  }
+  },
 );
 
 // Tool: Check rate limit status
@@ -425,18 +372,15 @@ server.tool(
               limit: lastRateLimit.limit,
               remaining: lastRateLimit.remaining,
               resetsAt: resetDate.toISOString(),
-              resetsInSeconds: Math.max(
-                0,
-                Math.ceil((lastRateLimit.reset * 1000 - Date.now()) / 1000)
-              ),
+              resetsInSeconds: Math.max(0, Math.ceil((lastRateLimit.reset * 1000 - Date.now()) / 1000)),
             },
             null,
-            2
+            2,
           ),
         },
       ],
     };
-  }
+  },
 );
 
 // --- Start ---

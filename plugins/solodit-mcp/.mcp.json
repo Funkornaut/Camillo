@@ -1,0 +1,9 @@
+{
+  "solodit": {
+    "command": "node",
+    "args": ["${CLAUDE_PLUGIN_ROOT}/dist/index.js"],
+    "env": {
+      "SOLODIT_API_KEY": "${SOLODIT_API_KEY:-}"
+    }
+  }
+}

@@ -44,7 +44,7 @@ Camillo/
 | ------------------ | ------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | scope              | —                                           | /scope, /spec-compliance, Notion context, templates                                       |
 | recon              | scope                                       | sc-first-pass, function-analyzer, /audit-context                                          |
-| threat-modeling    | —                                           | /threat-model, threat-modeling skill (assets/actors/boundaries/attack surface)            |
+| threat-modeling    | —                                           | /threat-model, threat-modeling skill (outcomes/assets/actors/boundaries/config/non-goals) |
 | orchestrator       | scope, recon, threat-modeling, evm-security | /evm-security-audit                                                                       |
 | evm-security       | —                                           | deep-reviewer, symmetry-analysis, variant-analysis, /variants, EVM vuln reference library |
 | static-analysis    | —                                           | slither-analyst, aderyn-analyst                                                           |

@@ -1,113 +1,180 @@
 ---
 name: threat-modeling
-description:
-  Build a systematic threat model of a smart contract system before hunting specific bugs. Works through assets (what is
-  worth stealing or breaking), actors and their privilege tiers, trust boundaries (where control or data crosses between
-  parties), and the attack surface (state-changing entry points mapped to who can reach them). Produces a
-  threat-model.md artifact that later review steps consume. Use at the start of an audit, after scope is set, before or
-  alongside first-pass bug brainstorming — especially when you want to reason about who can attack what, rather than
-  jump straight to known bug patterns.
+description: >
+  Build a systematic threat model of a smart contract system before hunting specific bugs.
+  Works through engagement outcomes, assets, actors and privilege tiers, trust boundaries,
+  attack surface (state-changing entry points), deployment/config surfaces, and explicit
+  non-goals (known/by-design/out-of-scope). Produces threat-model.md for later review steps
+  and for goal-prompt writers that turn smells into outcome-shaped hunts. Use at the start
+  of an audit or bounty after scope is set, before or alongside first-pass bug brainstorming,
+  or whenever you need a durable "who can attack what / what counts / what does not" frame.
 ---
 
 # Threat Modeling
 
-Most reviews jump straight to pattern-matching known bug classes. This skill does the step before that: it builds a map
-of **what is worth attacking, who can attack it, and where the boundaries are** — so that bug hunting is aimed, not
-random. The output is a standalone `threat-model.md` that the first-pass, deep-reviewer, domain-mechanics, and invariant
-steps all read.
+Most reviews jump straight to pattern-matching known bug classes. This skill does the step before
+that: it builds a map of **what is worth attacking, who can attack it, where the boundaries are,
+what already does not count, and which deployment knobs change reachability** — so bug hunting
+(and later `/goal` drafting) is aimed, not random.
 
-A threat model is a description of the system's security-relevant structure, not a list of findings. You are not proving
-bugs here. You are producing the frame that makes the later bug hunt targeted: every asset is something a finding could
-compromise, every trust boundary is where a finding could live, every privilege tier is an attacker profile.
+The output is a standalone `threat-model.md`. First-pass, deep-reviewer, domain-mechanics,
+invariant steps, and any goal-prompt writer should all read it.
+
+A threat model is a description of the system's security-relevant structure, **not a list of
+findings**. You are not proving bugs here. You are producing the frame that makes the later hunt
+targeted.
 
 ## Applicability
 
-Run this for any non-trivial contract system with value at stake, multiple actors, or external integrations. Skip it (or
-keep it to a paragraph) for a single stateless library, a pure math helper, or a throwaway script — there is no
-meaningful trust structure to map.
+Run this for any non-trivial contract system with value at stake, multiple actors, or external
+integrations. Skip it (or keep it to a paragraph) for a single stateless library, a pure math
+helper, or a throwaway script — there is no meaningful trust structure to map.
 
 ## Output
 
-Follow the shared agent protocol at `references/conventions/agent-protocol.md` for output-directory discovery and file
-rules. Write to `threat-model.md` in the audit output directory. Read `audit-scope.md`, `project-overview.md`, and
-`architecture-map.md` first if they exist; they tell you scope, build layout, and component relationships. Write
-incrementally — one section at a time.
+Follow the shared agent protocol at `references/conventions/agent-protocol.md` for
+output-directory discovery and file rules. Write to `threat-model.md` in the audit output
+directory. Write incrementally — one section at a time.
 
-Never modify project source files. Create only `threat-model.md` (and note any supporting scratch in the output dir, not
-the repo root).
+Never modify project source files. Create only `threat-model.md` (scratch notes, if any, stay in
+the output dir — not the repo root).
 
-## The four passes
+## Context to read first
 
-Work these in order. Each feeds the next: assets tell you what privilege matters, privilege tiers tell you which
-boundaries are dangerous, boundaries tell you which entry points are the attack surface.
+Read these if they exist (parse frontmatter first; deep-read only what you need):
+
+| File | Why |
+| ---- | --- |
+| `audit-scope.md` | In-scope files, engagement type, known issues, output dir |
+| `project-overview.md` | Build env, fork baseline, component inventory |
+| `architecture-map.md` | Inheritance, proxies, ACL sketch, external deps |
+| `notes/prior-audits.md` or audit PDFs/markdown in scope | Already-reported / by-design kills |
+| `notes/leads.md` | Live tracker — dead leads, open config-gated questions |
+| `notes/upstream-diff.md` | Fork delta vs inherited surface |
+| `invariants.md` | Properties that should hold; often mirror trust assumptions |
+| `bug-ideas.md` | Optional — use for Priority Scenarios cross-check, do not paste as findings |
+
+If recon artifacts are missing, still produce a threat model from scope + code. Note the gap.
+
+## The passes
+
+Work in order. Each feeds the next.
+
+### Pass 0 — Engagement outcomes & default attacker
+
+Before naming assets, fix what "done" means for **this** engagement. See
+`references/engagement-framing.md`.
+
+Record:
+
+1. **Engagement type** — bug bounty / contest / internal review (from `audit-scope.md` or ask).
+2. **In-scope impact that pays or matters** — e.g. direct theft, permanent freeze of funds,
+   unauthorized mint, critical privilege escalation under normal config. Be concrete for *this*
+   program; do not invent severity ladders the program does not use.
+3. **Default attacker** — usually an unprivileged remote/user who can call public entry points,
+   hold/transfer tokens the protocol accepts, and control contracts they deploy. State explicitly
+   what they do **not** control (admin keys, local kubeconfig-equivalents, source, privileged
+   roles) unless the engagement says otherwise.
+4. **Trusted operators** — admin/governance/oracle/keeper powers that are *assumed honest* for
+   bounty purposes vs powers that are still in-scope abuse if unbounded.
+
+This pass prevents later goals from optimizing for "any bug" or for admin-rugged-by-design noise.
 
 ### Pass 1 — Assets
 
-Enumerate what an attacker would want to steal, break, or freeze. Be concrete and tie each to the code.
+Enumerate what an attacker would want to steal, break, or freeze. Be concrete and tie each to code.
 
-- **Funds:** tokens/ETH held or controlled by the contracts; who can move them and under what conditions.
-- **Protocol state:** accounting a corruption of which causes loss or insolvency (supplies, shares, debt, reserves,
-  collateral ratios).
-- **Access & control:** ownership, roles, upgrade rights, pause switches — control _is_ an asset.
-- **Data / privacy:** anything whose confidentiality or integrity matters (commitments, off-chain-signed data, oracle
-  inputs).
-- **Availability:** functions whose being blocked causes harm (withdrawals, liquidations, redemptions).
+- **Funds:** tokens/ETH held or controlled; who can move them and under what conditions.
+- **Protocol state:** accounting whose corruption causes loss or insolvency (supplies, shares,
+  debt, reserves, collateral ratios, exchange rates).
+- **Access & control:** ownership, roles, upgrade rights, pause, whitelist wiring — control *is*
+  an asset.
+- **Data / integrity:** oracle inputs, signed payloads, commitments.
+- **Availability:** functions whose blockage causes harm (withdrawals, liquidations, claims).
 
 For each asset: where it lives (`file:L##`), and what "compromise" means for it.
 
 ### Pass 2 — Actors and privilege tiers
 
-Enumerate every actor that can interact with the system and rank them by privilege. This absorbs access-control review —
-see `references/actor-privilege-map.md` for the extraction method (Ownable/AccessControl patterns, inline `msg.sender`
-checks, role-name conventions, upgrade/init privilege, the gotchas around initializers/proxies/multicall/permit).
+Enumerate every actor that can interact with the system and rank them by privilege. Method:
+`references/actor-privilege-map.md` (Ownable/AccessControl, inline `msg.sender` checks, upgrade/init
+privilege, multicall/permit/proxy gotchas).
 
 Produce a tiered list, most-privileged first:
 
-- **Owner / admin / governance / timelock** — what each can do, and the worst thing they can do (rug vectors, unchecked
-  upgrades, parameter abuse).
-- **Operational roles** — keeper, strategist, relayer, minter, pauser, liquidator, oracle updater — their exact powers.
-- **Users** — the permissionless actors; the default attacker.
-- **External contracts** — integrated protocols, callback callers, flash-loan providers.
-- **The chain itself** — miners/sequencers (ordering, timestamp), and MEV searchers.
+- **Owner / admin / governance / timelock**
+- **Operational roles** — keeper, strategist, relayer, minter, pauser, liquidator, oracle updater
+- **Users** — permissionless; usually the default attacker from Pass 0
+- **External contracts** — tokens, AMMs, callbacks, flash-loan providers
+- **The chain** — ordering, timestamp, MEV
 
-For each actor, state the assets (Pass 1) they can touch and the trust the system places in them. An over-trusted role
-is a finding waiting to happen; note it.
+For each actor: assets they can touch, trust the system places in them, and whether that trust is
+in-scope to challenge under Pass 0.
 
 ### Pass 3 — Trust boundaries
 
-A trust boundary is any point where control or data crosses between actors of different privilege, or between this
-system and something outside it. These are where bugs concentrate. Identify:
+A trust boundary is where control or data crosses between actors of different privilege, or between
+this system and something outside it. Identify:
 
-- **User → contract:** every permissionless entry point (the raw attack surface, mapped in Pass 4).
-- **Contract → external contract:** calls out to tokens, oracles, integrated protocols — where returned data or control
-  is trusted.
-- **On-chain → off-chain:** signatures, oracle feeds, anything the contract accepts as attested by another party.
-- **Privilege escalation edges:** where a lower tier could reach a higher tier's power (unguarded function,
-  delegatecall, init, self-role-grant).
-- **Cross-chain / bridge:** message passing where the other side's honesty is assumed.
+- **User → contract** — permissionless entry points
+- **Contract → external contract** — tokens, oracles, integrations; returned data/control trusted
+- **On-chain → off-chain** — signatures, feeds, attested data
+- **Privilege escalation edges** — unguarded init, delegatecall, self-role-grant
+- **Cross-chain / bridge** — if in scope
 
 For each boundary: what is trusted across it, and what happens if that trust is violated.
 
 ### Pass 4 — Attack surface (entry points)
 
-Map every **state-changing** externally reachable function to the privilege tier that can call it. This absorbs
-entry-point analysis — see `references/entry-point-extraction.md` for the mechanical method (Slither
-`--print entry-points` first if available, else the visibility/mutability matrix, callback detection, and access
-classification). Exclude `view`/`pure`.
+Map every **state-changing** externally reachable function to the privilege tier that can call it.
+Method: `references/entry-point-extraction.md` (Slither `--print entry-points` if available, else
+visibility/mutability matrix + callbacks). Exclude `view`/`pure`.
 
-Classify each entry point as: Public (unrestricted), Role-restricted (which role), Restricted-review-required
-(inline/dynamic checks), or Contract-only (callbacks). The **public** set is the primary attack surface — the functions
-an arbitrary attacker can call — and gets priority in the later hunt.
+Classify: Public | Role-restricted | Restricted-review-required | Contract-only.
+The **public** set is the primary surface for the default attacker.
+
+### Pass 5 — Deployment & configuration surface
+
+Code-only review misses bugs whose reachability is set at deploy/config time. Enumerate knobs that
+change who can attack what:
+
+- Market/listing parameters (collateral factors, caps, pause, rewards speeds)
+- Oracle wiring (feed vs fixed price, staleness, which asset)
+- Whitelist / allowlist / gate addresses (including `address(0)` = disabled)
+- Upgrade / implementation addresses vs verified source
+- Role membership and timelock wiring
+- Markets or modules that **post-date** prior audits (unreviewed deploy surface)
+
+For each knob: where it is read in code (`file:L##`), safe vs dangerous shapes, and whether current
+deployed state is known or **BLOCKED-ONCHAIN**.
+
+If `notes/leads.md` already tracks config-gated opens, cite those lead IDs rather than reinventing
+them.
+
+### Pass 6 — Non-goals (known, by-design, out-of-scope, dead)
+
+A threat model that omits exclusions causes duplicate hunts and wasted `/goal` runs. Build an
+explicit **does not count** list from:
+
+- `audit-scope.md` out-of-scope / known issues
+- Prior audit reports and `notes/prior-audits.md` (by-design and already-reported)
+- Dead / invalid entries in `notes/leads.md` and marked-dead rows in `bug-ideas.md`
+- Inherited-upstream issues that the engagement will reject **unless** exploitability depends on
+  *this* deployment's config (say that distinction explicitly)
+
+Each non-goal: one line, reason, and citation (report section, lead ID, or `file:L##`).
 
 ## Verification gate
 
-Before finishing, check each pass against the code — a threat model built from names and assumptions is worse than none:
+Before finishing, check against the code — a threat model from names alone is worse than none:
 
 - Every asset cites a `file:L##`. Drop anything you can't locate.
-- Every privileged action is confirmed by an actual modifier/check, not an assumed one. Verify the modifier's
-  _implementation_, not just its name.
-- Every entry point in the surface map was confirmed by grep/Slither, not recalled.
+- Every privileged action is confirmed by an actual modifier/check; verify the modifier
+  *implementation*, not just its name.
+- Every entry point was confirmed by grep/Slither, not recalled.
 - Every trust boundary names what is trusted and the consequence of betrayal.
+- Every non-goal has a citation; do not mark something "known" from vibes.
+- Deployment knobs that matter to open leads are listed or explicitly marked unknown.
 
 Uncited or unconfirmed rows come out. This is a factual artifact.
 
@@ -115,32 +182,42 @@ Uncited or unconfirmed rows come out. This is a factual artifact.
 
 - A `view`/`pure` function (no state change — not attack surface).
 - A boundary where both sides are the same trust level with no privilege change.
-- "The admin could be malicious" stated generically — only include it where a _specific_ admin power exceeds what the
-  design should allow (name the function).
-- A restated bug pattern ("possible reentrancy in withdraw") — that belongs in `bug-ideas.md`, not here. This artifact
-  frames where to look; it does not find.
+- "The admin could be malicious" stated generically — only where a *specific* admin power exceeds
+  what the engagement treats as in-scope abuse (name the function).
+- A restated bug pattern ("possible reentrancy in withdraw") — that belongs in `bug-ideas.md`.
+  This artifact frames where to look; it does not find.
+- Re-opening a Pass 6 non-goal as a Priority Scenario.
 
 ## Output Format — threat-model.md
 
-Begin with YAML frontmatter (schema in `references/conventions/agent-protocol.md`).
+Begin with YAML frontmatter. Required keys: `file`, `generated`, `agent`, `project`, `status`.
+Threat-model extras: `scope`, `protocol_type`, `engagement`, `default_attacker`, `asset_count`,
+`public_entrypoint_count`, `priority_scenarios` (list), `non_goals_count`.
 
 ```markdown
 # Threat Model
 
-**Project:** [name] **Scope:** [files] **Protocol type:** [DeFi / staking / bridge / governance / NFT / …]
+**Project:** [name]
+**Scope:** [files or scope ref]
+**Protocol type:** [lending / AMM / vault / …]
+**Engagement:** [bounty | contest | internal]
+**Default attacker:** [one sentence]
+
+## Engagement Outcomes
+
+- In-scope impacts that matter: …
+- Explicitly out of impact / below bar: …
+- Admin/oracle honesty assumptions: …
 
 ## Assets
 
-| Asset          | Type  | Location        | What compromise means |
-| -------------- | ----- | --------------- | --------------------- |
-| Vault deposits | Funds | `Vault.sol:L##` | Direct depositor loss |
+| Asset | Type | Location | What compromise means |
+| ----- | ---- | -------- | --------------------- |
 
 ## Actors & Privilege Tiers
 
-| Actor | Tier           | Powers            | Assets reachable | Worst case                     |
-| ----- | -------------- | ----------------- | ---------------- | ------------------------------ |
-| Owner | Admin          | setFee, upgrade   | all              | Unchecked upgrade → full drain |
-| User  | Permissionless | deposit, withdraw | own shares       | (default attacker)             |
+| Actor | Tier | Powers | Assets reachable | In-scope to abuse? | Worst case |
+| ----- | ---- | ------ | ---------------- | ------------------ | ---------- |
 
 ## Trust Boundaries
 
@@ -165,15 +242,28 @@ Begin with YAML frontmatter (schema in `references/conventions/agent-protocol.md
 
 | Function | File | Expected caller |
 
+## Deployment & Configuration Surface
+
+| Knob | Read site | Dangerous shape | Current state | Lead ref |
+| ---- | --------- | --------------- | ------------- | -------- |
+
+## Non-Goals (do not hunt / do not draft goals for)
+
+| Item | Reason | Citation |
+| ---- | ------ | -------- |
+
 ## Priority Attack Scenarios
 
-Short list: given the above, the [N] most promising directions for the bug hunt — each as "actor X reaches asset Y
-across boundary Z". These seed `bug-ideas.md`.
+Short list (typically 5–12): given the above, the most promising directions for the bug hunt /
+goal drafting — each as **"actor X reaches asset Y across boundary Z"** (or via config knob K),
+with a one-line why. Exclude anything in Non-Goals.
 ```
 
 ## Handoff
 
-The `## Priority Attack Scenarios` section is the bridge to bug hunting: each line is a candidate for `bug-ideas.md` and
-a starting point for `deep-reviewer` and `domain-mechanics-reviewer`. Over-trusted roles and unconfirmed trust
-assumptions are also candidates for the `invariant-identifier` (they often correspond to invariants that _should_ hold
-but aren't enforced).
+- **`## Priority Attack Scenarios`** seeds `bug-ideas.md` and aim for `deep-reviewer` /
+  `domain-mechanics-reviewer`.
+- **`## Non-Goals`** is mandatory input for any goal-prompt writer — skip dead angles; zoom or
+  reframe only when a seed is still live.
+- **`## Deployment & Configuration Surface`** gates on-chain verification before deep PoC time.
+- Over-trusted roles and unconfirmed trust assumptions are candidates for `invariant-identifier`.

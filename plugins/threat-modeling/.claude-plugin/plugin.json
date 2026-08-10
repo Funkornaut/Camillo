@@ -1,6 +1,6 @@
 {
   "name": "threat-modeling",
-  "description": "Systematic threat model produced as a standalone artifact before bug hunting: assets, actors and privilege tiers, trust boundaries, and attack surface. Absorbs entry-point and access-control analysis into one upstream step.",
+  "description": "Systematic threat model produced as a standalone artifact before bug hunting: engagement outcomes, assets, actors and privilege tiers, trust boundaries, attack surface, deployment/config knobs, and explicit non-goals. Absorbs entry-point and access-control analysis into one upstream step consumed by reviewers and goal-prompt writers.",
   "version": "1.0.0",
   "author": {
     "name": "funkornaut"

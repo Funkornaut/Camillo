@@ -64,7 +64,7 @@ from other plugins.
 | ---------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------- |
 | **scope**              | Pre-code intelligence — audit scope, Notion docs, spec-to-code compliance                                | `/scope`, `/spec-compliance` |
 | **recon**              | First-pass review — architecture mapping, bug-idea generation, function micro-analysis                   | `/audit-context`             |
-| **threat-modeling**    | Assets, actors/privilege, trust boundaries, attack surface — as a standalone artifact before bug hunting | `/threat-model`              |
+| **threat-modeling**    | Outcomes, assets, actors/privilege, trust boundaries, attack/config surface, non-goals — standalone artifact before hunting | `/threat-model`              |
 | **evm-security**       | Deep adversarial review, symmetry analysis, variant hunting, EVM vulnerability reference library         | `/variants`                  |
 | **static-analysis**    | Slither + Aderyn agents with false-positive filtering and cross-tool dedup                               | —                            |
 | **domain-reviewers**   | Generalized protocol-mechanics reviewer (staking/AMM/lending/vault) + semantic-guard analysis            | —                            |
@@ -83,7 +83,7 @@ The pipeline runs with `/evm-security-audit`, or you can invoke any phase manual
 /audit-context          Architecture mapping, bug-idea generation (recon)
    |
    v
-/threat-model           Assets, actors/privilege, trust boundaries, attack surface
+/threat-model           Outcomes, assets, actors, boundaries, attack/config surface, non-goals
    |                    → aims every later phase
    v
 Static Analysis         Slither + Aderyn with intelligent filtering
@@ -132,7 +132,7 @@ the code gives them a reason to. What remains is methodology:
 
 | Skill                       | Plugin             | Covers                                                                                     |
 | --------------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
-| **threat-modeling**         | threat-modeling    | Assets, actors/privilege, trust boundaries, attack surface                                 |
+| **threat-modeling**         | threat-modeling    | Outcomes, assets, actors/privilege, boundaries, attack/config surface, non-goals           |
 | **symmetry-analysis**       | evm-security       | Paired/inverse & batch-vs-single operation asymmetries                                     |
 | **variant-analysis**        | evm-security       | Hunt sibling instances of a confirmed finding                                              |
 | **semantic-guard-analysis** | domain-reviewers   | Guard-state consistency; missing/bypassed checks                                           |

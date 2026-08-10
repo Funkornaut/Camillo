@@ -23,7 +23,7 @@
     {
       "name": "threat-modeling",
       "version": "1.0.0",
-      "description": "Systematic threat model — assets, actors and privilege tiers, trust boundaries, and attack surface — produced as a standalone artifact before bug hunting begins.",
+      "description": "Systematic threat model — engagement outcomes, assets, actors and privilege tiers, trust boundaries, attack surface, deployment/config knobs, and non-goals — produced as a standalone artifact before bug hunting begins.",
       "source": "./plugins/threat-modeling"
     },
     {

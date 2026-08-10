@@ -21,7 +21,7 @@ Read these before starting (if they exist):
 | audit-scope.md      | Scope, output dir, tokens, known issues                    | /scope command  |
 | project-overview.md | Build env, deps, compiler, file org                        | sc-first-pass   |
 | architecture-map.md | Inheritance, interactions, state, ACL                      | sc-first-pass   |
-| threat-model.md     | Assets, actors/privilege, trust boundaries, attack surface | threat-modeling |
+| threat-model.md     | Outcomes, assets, actors, boundaries, attack/config surface, non-goals | threat-modeling |
 | bug-ideas.md        | Prioritized potential bugs                                 | sc-first-pass   |
 | slither-report.md   | Curated Slither findings                                   | slither-analyst |
 | aderyn-report.md    | Curated Aderyn findings                                    | aderyn-analyst  |
@@ -98,6 +98,8 @@ Every report file MUST start with YAML frontmatter (`---` fences). Generate all 
 
 - **Recon** (overview/architecture/bug-ideas): `scope`, `contract_count`. Bug-ideas adds `total_ideas`, `by_category`,
   `top_5`.
+- **Threat model**: `scope`, `protocol_type`, `engagement`, `default_attacker`, `asset_count`,
+  `public_entrypoint_count`, `priority_scenarios` (list), `non_goals_count`.
 - **Finding reports** (deep-review, domain reviews): `scope`, `findings` (severity→count map), `key_findings` (list),
   `has_user_feedback`.
 - **Static analysis** (slither/aderyn): `total_raw_findings`, `total_after_filtering`, `false_positives_removed`,

@@ -49,9 +49,10 @@ each, briefly surface what was produced and let the user redirect before the nex
 
 ### Phase 2: Threat Model
 
-Invoke the `threat-modeling` skill → `threat-model.md` (assets, actors & privilege tiers, trust boundaries, attack
-surface). Its **Priority Attack Scenarios** feed `bug-ideas.md` and aim every later phase. Run this before the deep dive
-so the hunt is targeted rather than pattern-driven.
+Invoke the `threat-modeling` skill → `threat-model.md` (engagement outcomes, assets, actors & privilege tiers, trust
+boundaries, attack surface, deployment/config surface, non-goals). Its **Priority Attack Scenarios** feed `bug-ideas.md`
+and aim every later phase; **Non-Goals** keep hunters and goal writers off dead/by-design paths. Run this before the deep
+dive so the hunt is targeted rather than pattern-driven.
 
 ### Phase 3: Static Analysis
 

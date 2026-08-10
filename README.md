@@ -60,17 +60,17 @@ from other plugins.
 
 ## Plugins
 
-| Plugin                 | What It Does                                                                                             | Key Commands                 |
-| ---------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| **scope**              | Pre-code intelligence — audit scope, Notion docs, spec-to-code compliance                                | `/scope`, `/spec-compliance` |
-| **recon**              | First-pass review — architecture mapping, bug-idea generation, function micro-analysis                   | `/audit-context`             |
+| Plugin                 | What It Does                                                                                                                | Key Commands                 |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **scope**              | Pre-code intelligence — audit scope, Notion docs, spec-to-code compliance                                                   | `/scope`, `/spec-compliance` |
+| **recon**              | First-pass review — architecture mapping, bug-idea generation, function micro-analysis                                      | `/audit-context`             |
 | **threat-modeling**    | Outcomes, assets, actors/privilege, trust boundaries, attack/config surface, non-goals — standalone artifact before hunting | `/threat-model`              |
-| **evm-security**       | Deep adversarial review, symmetry analysis, variant hunting, EVM vulnerability reference library         | `/variants`                  |
-| **static-analysis**    | Slither + Aderyn agents with false-positive filtering and cross-tool dedup                               | —                            |
-| **domain-reviewers**   | Generalized protocol-mechanics reviewer (staking/AMM/lending/vault) + semantic-guard analysis            | —                            |
-| **invariant-analysis** | Identify invariants, formalize win conditions, and run CTF-style challenges to break them                | `/ctf`                       |
-| **solodit-mcp**        | MCP server for searching Solodit's audit finding database                                                | —                            |
-| **orchestrator**       | Full EVM audit pipeline with user checkpoints between phases                                             | `/evm-security-audit`        |
+| **evm-security**       | Deep adversarial review, symmetry analysis, variant hunting, EVM vulnerability reference library                            | `/variants`                  |
+| **static-analysis**    | Slither + Aderyn agents with false-positive filtering and cross-tool dedup                                                  | —                            |
+| **domain-reviewers**   | Generalized protocol-mechanics reviewer (staking/AMM/lending/vault) + semantic-guard analysis                               | —                            |
+| **invariant-analysis** | Identify invariants, formalize win conditions, and run CTF-style challenges to break them                                   | `/ctf`                       |
+| **solodit-mcp**        | MCP server for searching Solodit's audit finding database                                                                   | —                            |
+| **orchestrator**       | Full EVM audit pipeline with user checkpoints between phases                                                                | `/evm-security-audit`        |
 
 ## How It Works
 
@@ -160,21 +160,6 @@ battery of detectors.
 | invariant-analysis | —                                           | Yes                                   |
 | solodit-mcp        | —                                           | Yes                                   |
 | orchestrator       | scope, recon, threat-modeling, evm-security | No — coordinates other plugins        |
-
-## Roadmap
-
-Held back for a future / paid tier (preserved on the `archive/pre-v1` branch):
-
-- **Invariant-forge & PoC-builder** — generate runnable Forge invariant suites and PoC tests
-- **Aztec/Noir and Circom/zk** support — non-EVM ecosystems
-- **audit-feedback** — adversarial peer review of finished reports
-- **Gas optimization** — dedicated gas review pass
-
-Planned for v1-line improvement:
-
-- **`/resume` command** — load previous audit context, continue multi-day workflows
-- **Interactive orchestrator phases** — validate/select findings between phases
-- **Scout tool dispatcher** — automated static-analysis tool selection
 
 ## Acknowledgments
 

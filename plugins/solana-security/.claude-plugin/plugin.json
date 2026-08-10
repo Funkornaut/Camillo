@@ -1,0 +1,9 @@
+{
+  "name": "solana-security",
+  "description": "Solana program security audit skills — program-level vulnerability categories, flash loan introspection, bonding curve/AMM math, lamport transfer safety, multisig signer safety, and the Safe Solana Builder ruleset. Covers Anchor, Native Rust, and Pinocchio.",
+  "version": "1.0.0",
+  "author": {
+    "name": "funkornaut"
+  },
+  "license": "MIT"
+}

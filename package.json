@@ -1,0 +1,11 @@
+{
+  "name": "camillo",
+  "private": true,
+  "description": "Smart contract security audit plugins — modular marketplace",
+  "scripts": {
+    "validate": "node scripts/validate.mjs"
+  },
+  "engines": {
+    "node": ">=18.17"
+  }
+}
